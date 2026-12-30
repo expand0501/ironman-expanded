@@ -1,0 +1,427 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<!-- Ironman Expanded by Expand (made by tools/make_texts.py) -->
+<string_table>
+	<string id="ui_mcm_menu_ironman_expanded">
+		<text>Ironman Expanded</text>
+	</string>
+	<string id="ironman_expanded_name">
+		<text>Одна жизнь</text>
+	</string>
+	<string id="ironman_expanded_minutes">
+		<text>%d мин</text>
+	</string>
+	<string id="ironman_expanded_days_hours">
+		<text>%d д %d ч</text>
+	</string>
+	<string id="ironman_expanded_hours_minutes">
+		<text>%d ч %02d мин</text>
+	</string>
+	<string id="ironman_expanded_never">
+		<text>никогда</text>
+	</string>
+	<string id="ironman_expanded_every_days">
+		<text>одно в %d игр. дн.</text>
+	</string>
+	<string id="ironman_expanded_no_limit">
+		<text>без предела</text>
+	</string>
+	<string id="ironman_expanded_yes">
+		<text>да</text>
+	</string>
+	<string id="ironman_expanded_no">
+		<text>нет</text>
+	</string>
+	<string id="ironman_expanded_again">
+		<text>Повторите в течение 20 секунд, чтобы продолжить.</text>
+	</string>
+	<string id="ironman_expanded_key_text">
+		<text>Осталось жизней: %d. Новая жизнь через: %s. Прожито: %s.</text>
+	</string>
+	<string id="ironman_expanded_joined">
+		<text>Ironman Expanded ведёт учёт этого прохождения. Правила можно менять в MCM ещё %d игр. ч.</text>
+	</string>
+	<string id="ironman_expanded_joined_late">
+		<text>Ironman Expanded подключился посреди прохождения и ведёт учёт с этого момента. Правила можно менять в MCM ещё %d игр. ч.</text>
+	</string>
+	<string id="ironman_expanded_kept_for_next">
+		<text>Более мягкое правило сохранено для следующего нового прохождения. В этом остаётся прежнее значение.</text>
+	</string>
+	<string id="ironman_expanded_sleeping_ironman">
+		<text>Отключите мод Sleeping Ironman: Ironman Expanded его заменяет.</text>
+	</string>
+	<string id="ironman_expanded_life_earned">
+		<text>Вы заработали новую жизнь. Осталось жизней: %d.</text>
+	</string>
+	<string id="ironman_expanded_debt_paid">
+		<text>Заработанная жизнь ушла в счёт прежней загрузки.</text>
+	</string>
+	<string id="ironman_expanded_died">
+		<text>Вы погибли. Осталось жизней: %d.</text>
+	</string>
+	<string id="ironman_expanded_charged_life">
+		<text>Вы вернулись назад на %s. Это стоило жизни. Осталось жизней: %d.</text>
+	</string>
+	<string id="ironman_expanded_loaded_debt">
+		<text>Вы вернулись назад на последней жизни. Следующая заработанная жизнь сгорит.</text>
+	</string>
+	<string id="ironman_expanded_loaded_pardon">
+		<text>Игра прервалась, когда вы были в опасности. На этот раз прощено.</text>
+	</string>
+	<string id="ironman_expanded_loaded_rescue">
+		<text>Возврат ради «Непокорённого» бесплатный. Это работает один раз за прохождение.</text>
+	</string>
+	<string id="ironman_expanded_loaded_crash">
+		<text>Игра вылетела. Загрузка последнего сохранения бесплатна.</text>
+	</string>
+	<string id="ironman_expanded_loaded_stopped">
+		<text>Игра прервалась без ошибки, пока вы были в безопасности. Загрузка последнего сохранения бесплатна.</text>
+	</string>
+	<string id="ironman_expanded_warn_life">
+		<text>Вы потеряете %s игры. Это стоит 1 жизнь (%d -&gt; %d).</text>
+	</string>
+	<string id="ironman_expanded_warn_debt">
+		<text>Вы потеряете %s игры. Это последняя жизнь, поэтому следующая заработанная жизнь сгорит.</text>
+	</string>
+	<string id="ironman_expanded_warn_invictus">
+		<text>«Непокорённый» будет потерян.</text>
+	</string>
+	<string id="ironman_expanded_refuse_ended">
+		<text>Это прохождение закончено: последняя жизнь потеряна. Начните новое.</text>
+	</string>
+	<string id="ironman_expanded_refuse_last">
+		<text>Это последняя жизнь, а новых в этом прохождении не бывает. Загрузить можно только самое новое сохранение.</text>
+	</string>
+	<string id="ironman_expanded_refuse_debug">
+		<text>Включён режим отладки. Загрузка этого прохождения лишит вас «Непокорённого». Запустите игру без режима отладки.</text>
+	</string>
+	<string id="ironman_expanded_quit_danger">
+		<text>Вы в опасности, сохранения при выходе не будет. Если выйти сейчас, возвращение отнимет %s игры и жизнь.</text>
+	</string>
+	<string id="ironman_expanded_quit_unsaved">
+		<text>Последнее сохранение было %s назад. Если выйти сейчас, возвращение будет стоить жизни.</text>
+	</string>
+	<string id="ironman_expanded_guard_difficulty">
+		<text>Не изменено: любая смена сложности лишит вас «Непокорённого». Защиту можно отключить в MCM.</text>
+	</string>
+	<string id="ironman_expanded_invictus_lost">
+		<text>«Непокорённый» потерян. Причина: %s.</text>
+	</string>
+	<string id="ironman_expanded_invictus_rescue">
+		<text>Это ещё не сохранено: загрузите последнее сохранение, один раз за прохождение это бесплатно.</text>
+	</string>
+	<string id="ironman_expanded_cause_mutant">
+		<text>мутант</text>
+	</string>
+	<string id="ironman_expanded_cause_zone">
+		<text>Зона</text>
+	</string>
+	<string id="ironman_expanded_page_lives">
+		<text>Жизни</text>
+	</string>
+	<string id="ironman_expanded_lives">
+		<text>Осталось жизней</text>
+	</string>
+	<string id="ironman_expanded_next">
+		<text>Новая жизнь через</text>
+	</string>
+	<string id="ironman_expanded_debt">
+		<text>Заработанных жизней сгорит</text>
+	</string>
+	<string id="ironman_expanded_deaths">
+		<text>Смертей</text>
+	</string>
+	<string id="ironman_expanded_reloads">
+		<text>Загрузок</text>
+	</string>
+	<string id="ironman_expanded_page_time">
+		<text>Время</text>
+	</string>
+	<string id="ironman_expanded_survived">
+		<text>Прожито в Зоне</text>
+	</string>
+	<string id="ironman_expanded_real">
+		<text>Реальное время игры</text>
+	</string>
+	<string id="ironman_expanded_lost_time">
+		<text>Потеряно из-за загрузок</text>
+	</string>
+	<string id="ironman_expanded_page_invictus">
+		<text>«Непокорённый»</text>
+	</string>
+	<string id="ironman_expanded_invictus_earned">
+		<text>Получен.</text>
+	</string>
+	<string id="ironman_expanded_invictus_possible">
+		<text>Ещё возможен.</text>
+	</string>
+	<string id="ironman_expanded_invictus_gone">
+		<text>В этом прохождении уже невозможен.</text>
+	</string>
+	<string id="ironman_expanded_req_story">
+		<text>Режим сюжета</text>
+	</string>
+	<string id="ironman_expanded_req_ironman">
+		<text>«Одна жизнь» с первого дня</text>
+	</string>
+	<string id="ironman_expanded_req_difficulty">
+		<text>Высшая сложность без изменений</text>
+	</string>
+	<string id="ironman_expanded_req_debug">
+		<text>Без режима отладки</text>
+	</string>
+	<string id="ironman_expanded_req_lives">
+		<text>Не терять две жизни сразу</text>
+	</string>
+	<string id="ironman_expanded_req_quests">
+		<text>Операция «Послесвечение» завершена</text>
+	</string>
+	<string id="ironman_expanded_state_met">
+		<text>выполнено</text>
+	</string>
+	<string id="ironman_expanded_state_risk">
+		<text>под угрозой, ещё одна потеря жизни - и всё</text>
+	</string>
+	<string id="ironman_expanded_state_lost">
+		<text>потеряно</text>
+	</string>
+	<string id="ironman_expanded_state_open">
+		<text>ещё нет</text>
+	</string>
+	<string id="ironman_expanded_page_rules">
+		<text>Правила этого прохождения</text>
+	</string>
+	<string id="ironman_expanded_rule_sleep">
+		<text>Сон в счёт новой жизни</text>
+	</string>
+	<string id="ironman_expanded_rule_travel">
+		<text>Пропущенные часы в счёт</text>
+	</string>
+	<string id="ironman_expanded_rule_max_lives">
+		<text>Предел жизней</text>
+	</string>
+	<string id="ironman_expanded_rule_reload_cost">
+		<text>Загрузка стоит жизни</text>
+	</string>
+	<string id="ironman_expanded_rule_reload_invictus">
+		<text>Загрузки влияют на «Непокорённого»</text>
+	</string>
+	<string id="ironman_expanded_rule_pardon_days">
+		<text>Прощение за зависание в опасности</text>
+	</string>
+	<string id="ironman_expanded_rule_exit_save">
+		<text>Сохранение при выходе</text>
+	</string>
+	<string id="ironman_expanded_setup_open">
+		<text>Правила ещё можно свободно менять.</text>
+	</string>
+	<string id="ironman_expanded_note_late">
+		<text>Мод подключился посреди прохождения: о времени до этого ничего не известно.</text>
+	</string>
+	<string id="ironman_expanded_note_debug">
+		<text>В этом прохождении использовался режим отладки.</text>
+	</string>
+	<string id="ironman_expanded_page_reloads">
+		<text>Загрузки старых сохранений</text>
+	</string>
+	<string id="ironman_expanded_reload_life">
+		<text>потеряно %s, отдана жизнь</text>
+	</string>
+	<string id="ironman_expanded_reload_debt">
+		<text>потеряно %s, следующая жизнь сгорит</text>
+	</string>
+	<string id="ironman_expanded_reload_record">
+		<text>потеряно %s, бесплатно</text>
+	</string>
+	<string id="ironman_expanded_reload_newest">
+		<text>потеряно %s, новейшее сохранение на последней жизни</text>
+	</string>
+	<string id="ironman_expanded_hud_lives">
+		<text>Жизни: %d</text>
+	</string>
+	<string id="ironman_expanded_hud_next">
+		<text>Новая жизнь: %s</text>
+	</string>
+	<string id="ironman_expanded_hud_survived">
+		<text>Прожито: %s</text>
+	</string>
+	<string id="ironman_expanded_hud_real">
+		<text>Сыграно: %s</text>
+	</string>
+	<string id="ironman_expanded_sum_ended">
+		<text>Прохождение закончено</text>
+	</string>
+	<string id="ironman_expanded_sum_victory">
+		<text>Непокорённый</text>
+	</string>
+	<string id="ironman_expanded_sum_close">
+		<text>Esc или Enter: закрыть</text>
+	</string>
+	<string id="ironman_expanded_sum_who">
+		<text>%s, %s</text>
+	</string>
+	<string id="ironman_expanded_sum_survived">
+		<text>Прожито в Зоне: %s</text>
+	</string>
+	<string id="ironman_expanded_sum_real">
+		<text>Реальное время игры: %s</text>
+	</string>
+	<string id="ironman_expanded_sum_deaths">
+		<text>Смертей: %d, загрузок: %d</text>
+	</string>
+	<string id="ironman_expanded_sum_kills">
+		<text>Убито: людей %d, мутантов %d</text>
+	</string>
+	<string id="ironman_expanded_sum_money">
+		<text>Денег: %d RU</text>
+	</string>
+	<string id="ironman_expanded_sum_cause">
+		<text>Причина смерти: %s</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_title">
+		<text>Ironman Expanded</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_credits">
+		<text>Ironman Expanded от Expand. Жизни, время до новой жизни, «Непокорённый» и честные загрузки в режиме «Одна жизнь». Работает только в прохождении, начатом с этим режимом. Подробности о прохождении - в КПК: Справочник, Заметки, Режим «Одна жизнь».</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_rules_info">
+		<text>Правила прохождения. Меняйте их, когда прохождение загружено. Более строгое значение действует сразу, более мягкое - только во время настройки, иначе со следующего нового прохождения.</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_sleep">
+		<text>Сон в счёт новой жизни (%)</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_sleep_desc">
+		<text>Какая часть сна идёт в счёт новой жизни. 0: считается только время бодрствования, как в обычной игре. 100: считается каждый час сна. Меньше - строже.</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_travel">
+		<text>Пропущенные часы в счёт новой жизни</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_travel_desc">
+		<text>Вкл.: часы, пропущенные при быстром перемещении или спасении, идут в счёт новой жизни, как в обычной игре. Выкл.: считаются только действительно сыгранные часы. Выкл. - строже.</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_max_lives">
+		<text>Предел жизней</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_max_lives_desc">
+		<text>При таком числе жизней заработанная жизнь не добавляется, а её время сгорает. 0: без предела. Меньше - строже.</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_reload_cost">
+		<text>Возврат назад стоит жизни</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_reload_cost_desc">
+		<text>Вкл.: загрузка, стирающая больше минуты игры или любой бой, стоит жизни. На последней жизни вместо этого сгорает следующая заработанная; если новых жизней не бывает, загрузить можно только самое новое сохранение. Вылеты с ошибкой, переходы между локациями и загрузки после смерти бесплатны. Выкл.: такие загрузки только записываются в КПК.</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_reload_invictus">
+		<text>Жизни за загрузки влияют на «Непокорённого»</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_reload_invictus_desc">
+		<text>Вкл.: жизнь, отданная за загрузку, считается как смерть, а потеря двух жизней сразу лишает «Непокорённого». Выкл.: на «Непокорённого» влияют только настоящие смерти. Вкл. - строже.</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_pardon_days">
+		<text>Прощение за зависание в опасности (игровых дней)</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_pardon_days_desc">
+		<text>Если игра зависла или была закрыта без ошибки, пока вы сражались, истекали кровью или были тяжело ранены, возвращение стоит жизни. Один раз в столько игровых дней это прощается. 0: никогда. Больше - строже. Если вы были в безопасности, это всегда бесплатно.</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_exit_save">
+		<text>Сохранение при выходе где угодно</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_exit_save_desc">
+		<text>Вкл.: выход через меню сохраняет игру в любом месте, но не в опасности. Это не бесплатная точка возврата: повторная загрузка после продолжения игры стоит жизни. Выкл.: сохраняйтесь перед выходом сами. Alt+F4 никогда не сохраняет. Выкл. - строже.</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_setup_hours">
+		<text>Время настройки нового прохождения (игровых часов)</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_setup_hours_desc">
+		<text>Столько времени после начала прохождения его правила можно менять в обе стороны. Прохождение сохраняет значение, с которым началось.</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_free_info">
+		<text>Это можно менять в любое время.</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_guard">
+		<text>Защита «Непокорённого»</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_guard_desc">
+		<text>Пока прохождение может получить «Непокорённого»: смена сложности в настройках отклоняется, а сохранение не загружается в режиме отладки.</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_key">
+		<text>Ironman Expanded: показать жизни</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_key_desc">
+		<text>Показывает жизни, время до новой жизни и сколько вы прожили.</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_messages">
+		<text>Сообщения о жизнях</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_messages_desc">
+		<text>Сообщение, когда вы получили или потеряли жизнь или загрузка была прощена. Предупреждения перед загрузкой появляются всегда.</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_hud">
+		<text>Счётчик на экране</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_hud_desc">
+		<text>Небольшой текст на экране с выбранными ниже строками.</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_hud_lives">
+		<text>Счётчик: жизни</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_hud_lives_desc">
+		<text>Показывает, сколько жизней осталось.</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_hud_next">
+		<text>Счётчик: время до новой жизни</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_hud_next_desc">
+		<text>Показывает игровое время до получения новой жизни.</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_hud_survived">
+		<text>Счётчик: прожитое время</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_hud_survived_desc">
+		<text>Показывает игровые дни и часы с начала прохождения, включая сон.</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_hud_real">
+		<text>Счётчик: реальное время игры</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_hud_real_desc">
+		<text>Показывает реальные часы игры в этом прохождении, включая потерянные из-за загрузок.</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_hud_x">
+		<text>Счётчик: по горизонтали</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_hud_x_desc">
+		<text>Положение счётчика. 0: левый край, 1000: правый край.</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_hud_y">
+		<text>Счётчик: по вертикали</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_hud_y_desc">
+		<text>Положение счётчика. 0: верхний край, 740: нижний край.</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_hud_color">
+		<text>Счётчик: цвет</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_hud_color_desc">
+		<text>Цвет текста счётчика.</text>
+	</string>
+	<string id="ironman_expanded_hud_color_lst_white">
+		<text>Белый</text>
+	</string>
+	<string id="ironman_expanded_hud_color_lst_grey">
+		<text>Серый</text>
+	</string>
+	<string id="ironman_expanded_hud_color_lst_green">
+		<text>Зелёный</text>
+	</string>
+	<string id="ironman_expanded_hud_color_lst_amber">
+		<text>Янтарный</text>
+	</string>
+	<string id="ironman_expanded_hud_color_lst_red">
+		<text>Красный</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_debug">
+		<text>Журнал отладки</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_debug_desc">
+		<text>Записывает действия мода в журнал игры. Только для сообщений об ошибках.</text>
+	</string>
+</string_table>

@@ -1,0 +1,39 @@
+-- Ironman Expanded by Expand
+-- MCM menu. Defaults: DEFAULTS in ironman_expanded.script.
+-- luacheck: globals ironman_expanded ironman_expanded_guard
+
+function on_mcm_load()
+	-- in the main menu this is the first code of the mod that runs
+	ironman_expanded_guard.install_in_menu()
+	local def = ironman_expanded.DEFAULTS
+	return {
+		id = "ironman_expanded", sh = true, gr = {
+			{ id = "title", type = "slide", link = "ui_options_slider_player", text = "ui_mcm_ironman_expanded_title", size = { 512, 50 }, spacing = 20 },
+			{ id = "credits", type = "desc", text = "ui_mcm_ironman_expanded_credits" },
+			{ id = "rules_info", type = "desc", text = "ui_mcm_ironman_expanded_rules_info", clr = { 255, 240, 180, 60 } },
+			{ id = "sleep", type = "track", val = 2, min = 0, max = 100, step = 5, prec = 0, def = def.sleep },
+			{ id = "travel", type = "check", val = 1, def = def.travel },
+			{ id = "max_lives", type = "track", val = 2, min = 0, max = 10, step = 1, prec = 0, def = def.max_lives },
+			{ id = "reload_cost", type = "check", val = 1, def = def.reload_cost },
+			{ id = "reload_invictus", type = "check", val = 1, def = def.reload_invictus },
+			{ id = "pardon_days", type = "track", val = 2, min = 0, max = 14, step = 1, prec = 0, def = def.pardon_days },
+			{ id = "exit_save", type = "check", val = 1, def = def.exit_save },
+			{ id = "setup_hours", type = "track", val = 2, min = 1, max = 24, step = 1, prec = 0, def = def.setup_hours },
+			{ id = "line_free", type = "line" },
+			{ id = "free_info", type = "desc", text = "ui_mcm_ironman_expanded_free_info", clr = { 255, 120, 220, 120 } },
+			{ id = "guard", type = "check", val = 1, def = def.guard },
+			{ id = "key", type = "key_bind", val = 2, def = def.key },
+			{ id = "messages", type = "check", val = 1, def = def.messages },
+			{ id = "hud", type = "check", val = 1, def = def.hud },
+			{ id = "hud_lives", type = "check", val = 1, def = def.hud_lives },
+			{ id = "hud_next", type = "check", val = 1, def = def.hud_next },
+			{ id = "hud_survived", type = "check", val = 1, def = def.hud_survived },
+			{ id = "hud_real", type = "check", val = 1, def = def.hud_real },
+			{ id = "hud_x", type = "track", val = 2, min = 0, max = 1000, step = 5, prec = 0, def = def.hud_x },
+			{ id = "hud_y", type = "track", val = 2, min = 0, max = 740, step = 5, prec = 0, def = def.hud_y },
+			{ id = "hud_color", type = "list", val = 0, def = def.hud_color,
+				content = { { "white", "white" }, { "grey", "grey" }, { "green", "green" }, { "amber", "amber" }, { "red", "red" } } },
+			{ id = "debug", type = "check", val = 1, def = def.debug },
+		}
+	}
+end

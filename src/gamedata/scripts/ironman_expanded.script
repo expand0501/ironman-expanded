@@ -1,0 +1,601 @@
+-- Ironman Expanded 1.0.0-test1 by Expand
+-- Lives, time to the next life, reload rule and settings of an Ironman run. The game keeps its own lives (state "ironman");
+-- this script adds the record outside the saves (ironman_expanded_record) and keeps both together. Rules: docs\rules.md.
+-- Other parts: ironman_expanded_guard (menu, console, difficulty), ironman_expanded_ui (PDA page, counter, summary).
+
+-- luacheck: globals ironman_expanded_record ironman_expanded_guard ironman_expanded_ui sleeping_ironman_mcm
+
+local floor, max, min = math.floor, math.max, math.min
+
+local TICK = 1000              -- ms between two updates
+local HEARTBEAT = 30           -- s of play between two writes of the record
+local GRACE = 60               -- s of play that may be lost for free when nothing dangerous happened
+local NOTHING = 2              -- s of play that count as nothing (map change, load right after a save)
+local LOW_HEALTH = 0.3
+local BLEEDING = 0.05
+local SKIP = 600               -- game seconds more than normal play brings = hours were skipped
+local MAX_LIST = 30            -- charged reloads kept for the PDA page
+
+DEFAULTS = {
+	-- rules of a run
+	sleep = 0, travel = false, max_lives = 0, reload_cost = true, reload_invictus = true, pardon_days = 3, exit_save = true,
+	setup_hours = 6,
+	-- free to change
+	guard = true, key = DIK_keys.DIK_F10, messages = true,
+	hud = false, hud_lives = true, hud_next = true, hud_survived = false, hud_real = false, hud_x = 10, hud_y = 200, hud_color = "white",
+	debug = false,
+}
+
+local function lower(new, old) return new < old end
+local function off(new) return not new end
+local function on(new) return new end
+local function lower_0_is_none(new, old) return new ~= 0 and (old == 0 or new < old) end
+local function higher_0_is_never(new, old) return old ~= 0 and (new == 0 or new > old) end
+-- rule -> is the new value stricter than the old one?
+local STRICTER = {
+	sleep = lower, travel = off, max_lives = lower_0_is_none, reload_cost = on, reload_invictus = on, pardon_days = higher_0_is_never, exit_save = off,
+}
+
+cfg = {}
+local seen = {}                -- the MCM values of the rules when this session last looked
+local rec                      -- the record of the running session, nil = no Ironman run
+local refused                  -- a load that got past the menu and must not go on
+local loaded                   -- the verdict of the load that started this session
+local hidden = 0               -- reload lives kept out of the game's Invictus check
+local last_time, last_game, last_count, last_write
+local slept = 0                -- game hours slept and not yet seen as skipped time
+local sleep_base               -- the run's hours that don't count, without what others add for a sleep
+local invictus_open            -- could the run still earn Invictus at the last look?
+local cause
+
+function text(id, ...)
+	return string.format(game.translate_string(id), ...)
+end
+
+local function log(fmt, ...)
+	if cfg.debug then
+		printf("[Ironman Expanded] " .. fmt, ...)
+	end
+end
+
+function notify(message, sound)
+	db.actor:give_game_news(text("ironman_expanded_name"), message, "ui_inGame2_PD_Otmecheniy_zonoy", 0, 12000, 0)
+	if sound then
+		utils_obj.play_sound(sound)
+	end
+end
+
+local function state()
+	local im = alife_storage_manager.get_state().ironman
+	return im and im.uuid and im.death_count and im.death_limit and im or nil
+end
+
+function live()
+	return rec, rec and state()
+end
+
+function game_seconds()
+	return game.get_game_time():diffSec(level.get_start_time())
+end
+
+function in_danger()
+	local actor = db.actor
+	return actor.health < LOW_HEALTH or actor.bleeding > BLEEDING or next(xr_combat_ignore.fighting_with_actor_npcs) ~= nil
+end
+
+------------------------------------------------------------------------------------------------------------------
+-- settings
+------------------------------------------------------------------------------------------------------------------
+function load_settings()
+	for key, def in pairs(DEFAULTS) do
+		local v = ui_mcm and ui_mcm.get("ironman_expanded/" .. key)
+		if v == nil then
+			v = def
+		end
+		cfg[key] = v
+	end
+end
+
+local function rules_from_mcm()
+	local set = {}
+	for key in pairs(STRICTER) do
+		set[key] = cfg[key]
+	end
+	return set
+end
+
+function in_setup()
+	return max(rec.furthest, game_seconds()) < rec.joined + rec.setup_hours * 3600   -- an early save doesn't open it again
+end
+
+-- Only values changed in this session count: MCM is shared by all runs, a stricter new run must not tighten an old one.
+local function merge_settings()
+	local free, kept = in_setup(), false
+	for key, stricter in pairs(STRICTER) do
+		local new, old = cfg[key], rec.set[key]
+		if new ~= seen[key] and new ~= old then
+			if free or stricter(new, old) then
+				rec.set[key] = new
+				log("rule %s is now %s", key, new)
+			else
+				kept = true
+			end
+		end
+		seen[key] = new
+	end
+	if kept then
+		notify(text("ironman_expanded_kept_for_next"))
+	end
+	ironman_expanded_record.write(rec)
+end
+
+------------------------------------------------------------------------------------------------------------------
+-- loading: what does this save cost?
+------------------------------------------------------------------------------------------------------------------
+-- lives the record has taken and this save doesn't know yet; vanilla already added the deaths to files in the save folder
+local function missing_lives(r, im, ie)
+	return max(0, r.taken - ie.taken - max(0, im.death_count - ie.base))
+end
+
+local function stamp(r, im)
+	return im.ie or { n = 0, played = 0, taken = 0, reload_taken = 0, base = min(r.join_count, im.death_count), time = r.joined }   -- a save from before the mod joined
+end
+
+-- r: the record, im: the game's Ironman state in the save. Answers { refuse = "ended" | "last", cost, why, lost, ... }
+function judge(r, im)
+	local ie = stamp(r, im)
+	local v = { n = ie.n, lives = im.death_limit - im.death_count - missing_lives(r, im, ie) }
+	if r.ended then
+		v.refuse = "ended"
+		return v
+	end
+	local same = ie.n == r.cur
+	v.lost = same and r.cur_lost or max(0, r.played - ie.played)
+	if r.ending then
+		if not same and r.prev == ie.n and r.cur_lost <= NOTHING then
+			same, v.lost = true, r.cur_lost                 -- the crash came while the newer save was being written
+		end
+		v.lost = v.lost + HEARTBEAT                         -- played after the last write
+	end
+	if r.died then
+		v.why = "death"
+	elseif r.broken and not r.rescued and im.ie and im.ie.invictus then
+		v.why = "rescue"
+	elseif v.lost <= NOTHING then
+		v.why = "nothing"
+	elseif same and r.ending == "error" then
+		v.why = "crash"
+	elseif same and r.ending == "stopped" and not r.danger_now then
+		v.why = "stopped"
+	elseif same and r.ending == "stopped" and r.set.pardon_days > 0
+		and (not r.pardon_at or ie.time - r.pardon_at >= r.set.pardon_days * 86400) then
+		v.why = "pardon"
+	elseif not r.ending and v.lost < GRACE and not r.danger then
+		v.why = "grace"
+	elseif not r.set.reload_cost then
+		v.why = "record"
+	elseif v.lives > 1 then
+		v.cost, v.why = true, "life"
+	elseif im.life_feature then
+		v.cost, v.why = true, "debt"
+	elseif same or not ironman_expanded_record.newer_exists(im.uuid, ie.n) then
+		v.why = "newest"
+	else
+		v.refuse = "last"
+	end
+	v.loses_invictus = v.why == "life" and r.set.reload_invictus and ie.invictus and im.death_limit - v.lives >= 1 or nil
+	return v
+end
+
+-- the save the player is about to load. nil: not our business
+function preview(name)
+	local m = ironman_expanded_record.read_save(name)
+	local im = m and m.ironman
+	if not (im and im.uuid and im.death_count and im.death_limit) then
+		return
+	end
+	load_settings()                                           -- in the main menu nothing has read them yet
+	if DEV_DEBUG and cfg.guard and im.ie and im.ie.invictus then
+		return { refuse = "debug" }
+	end
+	if rec and rec.uuid == im.uuid then
+		return judge(rec, im)
+	end
+	local r = ironman_expanded_record.read(im.uuid)
+	if r then
+		ironman_expanded_record.classify(r)
+		return judge(r, im)
+	end
+end
+
+function minutes_text(seconds)
+	return text("ironman_expanded_minutes", max(1, floor(seconds / 60 + 0.5)))
+end
+
+-- text for the menu: "refuse" or "warn" or nil, message
+function verdict_text(v)
+	if not v then
+		return
+	elseif v.refuse then
+		return "refuse", text("ironman_expanded_refuse_" .. v.refuse)
+	elseif v.cost then
+		local s = text("ironman_expanded_warn_" .. v.why, minutes_text(v.lost), v.lives, v.lives - 1)
+		if v.loses_invictus then
+			s = s .. " " .. text("ironman_expanded_warn_invictus")
+		end
+		return "warn", s
+	end
+end
+
+local function charge(v, ie)
+	rec.reload_count = rec.reload_count + 1
+	table.insert(rec.reloads, { time = ie.time, lost = v.lost, why = v.why })
+	if #rec.reloads > MAX_LIST then
+		table.remove(rec.reloads, 1)
+	end
+	if v.why == "life" then
+		rec.taken = rec.taken + 1
+		rec.reload_taken = rec.reload_taken + 1
+	elseif v.why == "debt" then
+		rec.debt_total = rec.debt_total + 1
+	end
+end
+
+-- after gamemode_ironman's own load_state (scripts start in file name order), before its first update
+local function load_state(m)
+	rec, refused, loaded, hidden = nil, nil, nil, 0
+	load_settings()
+	local im = m.ironman
+	if not (im and im.uuid and im.death_count and im.death_limit) then
+		return
+	end
+	local r = ironman_expanded_record.read(im.uuid)
+	if not r then
+		r = im.ie and im.ie.record                            -- the record file is gone: go on with the copy in the save
+		if not r then
+			return                                            -- joins on the first update
+		end
+		r.cur, r.cur_lost, r.played, r.open = im.ie.n, 0, im.ie.played, false
+	end
+	ironman_expanded_record.classify(r)
+	local v = judge(r, im)
+	if v.refuse then
+		refused = v
+		return
+	end
+	rec, loaded = r, v
+	local ie = stamp(rec, im)
+	if v.cost or v.why == "record" or v.why == "newest" then
+		charge(v, ie)
+	end
+	if v.why == "pardon" then
+		rec.pardon_at = ie.time
+	elseif v.why == "rescue" then
+		rec.rescued = true
+	end
+	local missing = missing_lives(rec, im, ie)
+	im.death_count = min(im.death_limit - 1, im.death_count + missing)
+	im.reload_lives = min((im.reload_lives or 0) + min(missing, rec.reload_taken - ie.reload_taken), max(0, im.death_count))
+	ie.taken, ie.reload_taken, ie.base = rec.taken, rec.reload_taken, im.death_count
+	im.ie = ie
+	if not rec.set.reload_invictus then
+		hidden = im.reload_lives
+		im.death_count = im.death_count - hidden               -- back on our first update, after the game's own check
+	end
+	rec.lost_total = rec.lost_total + v.lost
+	rec.cur, rec.cur_lost, rec.prev = ie.n, 0, nil
+	rec.danger, rec.danger_now, rec.died, rec.ending, rec.broken = false, false, nil, nil, nil
+	last_game = ie.time
+	slept = ie.slept or 0
+	ironman_expanded_record.write(rec)
+end
+
+------------------------------------------------------------------------------------------------------------------
+-- lives
+------------------------------------------------------------------------------------------------------------------
+function lives_left(im)
+	return im.death_limit - im.death_count
+end
+
+-- game seconds until the next life, nil when the run earns none
+function next_life(im)
+	if im.life_feature then
+		return max(0, (im.granted_lives + 1) * im.life_cycle * 3600 - (game_seconds() - im.sleep_hrs * 3600))
+	end
+end
+
+-- earned lives still to be cancelled. The record knows how many are owed, the save how many it has paid.
+function debt(im)
+	return rec.debt_total - (im.debt_paid or 0)
+end
+
+-- the game's own rule (hours awake / hours per life), plus debts and the cap. In the first session the game doesn't do it at all.
+local function grant_due(im)
+	if not im.life_feature then
+		return
+	end
+	local due = floor(floor(game_seconds() / 3600 - im.sleep_hrs) / im.life_cycle)
+	while im.granted_lives < due do
+		im.granted_lives = im.granted_lives + 1
+		if debt(im) > 0 then
+			im.debt_paid = (im.debt_paid or 0) + 1
+			notify(text("ironman_expanded_debt_paid"))
+		elseif rec.set.max_lives == 0 or lives_left(im) < rec.set.max_lives then
+			im.death_count = im.death_count - 1
+			im.reload_lives = min(im.reload_lives or 0, max(0, im.death_count))
+			if cfg.messages then
+				notify(text("ironman_expanded_life_earned", lives_left(im)), "interface\\mp_reward")
+			end
+		end
+		log("earned life %s used, lives left %s", im.granted_lives, lives_left(im))
+	end
+end
+
+local function patch_timer()
+	-- gamemode_ironman.timer is the only place that grants lives and has no callback; ours replaces it for our runs (docs\rules.md 9)
+	local timer = gamemode_ironman.timer
+	gamemode_ironman.timer = function(...)
+		if not rec then
+			return timer(...)
+		end
+		ResetTimeEvent("cycle", "ironman", 60)
+		return false
+	end
+end
+
+-- another mod took a life (a rescue that costs one)
+local function count_taken(im)
+	rec.taken = rec.taken + max(0, im.death_count - last_count)
+	last_count = im.death_count
+end
+
+-- hours skipped by travel or a rescue count as waited time only when the run allows it
+local function count_time(im, now, played_ms)
+	local jump = now - last_game - played_ms / 1000 * level.get_time_factor()
+	last_game = now
+	rec.furthest = max(rec.furthest, now)
+	if jump < SKIP then
+		return
+	end
+	local asleep = min(slept * 3600, jump)
+	slept = 0
+	if not rec.set.travel and jump - asleep >= SKIP then
+		im.sleep_hrs = im.sleep_hrs + (jump - asleep) / 3600
+		log("%s game minutes skipped don't count", floor((jump - asleep) / 60))
+	end
+end
+
+------------------------------------------------------------------------------------------------------------------
+-- Invictus
+------------------------------------------------------------------------------------------------------------------
+-- { id, state = "met" | "lost" | "open" | "risk" }, and can the run still earn it?
+function invictus()
+	local im = state()
+	local difficulty = game_difficulties.get_game_factor("type") == 3 and game_difficulties.get_eco_factor("type") == 3
+		and not has_alife_info("diff_gameplay_flag_change") and not has_alife_info("diff_economy_flag_change")
+	local list = {
+		{ id = "story", ok = not has_alife_info("story_mode_disabled") },
+		{ id = "ironman", ok = IsHardcoreMode() and not has_alife_info("ironman_flag_off") },
+		{ id = "difficulty", ok = difficulty },
+		{ id = "debug", ok = not has_alife_info("debug_mode_flag_on") },
+		{ id = "lives", ok = not has_alife_info("ironman_flag_died"), risk = im.death_count - (rec.set.reload_invictus and 0 or im.reload_lives or 0) >= 1 },
+	}
+	local possible = true
+	for _, e in ipairs(list) do
+		e.state = not e.ok and "lost" or e.risk and "risk" or "met"
+		possible = possible and e.ok
+	end
+	list[#list + 1] = { id = "quests", state = has_alife_info("operation_afterglow_complete") and "met" or "open" }
+	return list, possible and true or false
+end
+
+local function check_invictus()
+	local list, possible = invictus()
+	if invictus_open and not possible then
+		local lost
+		for _, e in ipairs(list) do
+			if e.state == "lost" then
+				lost = e.id
+			end
+		end
+		local message = text("ironman_expanded_invictus_lost", text("ironman_expanded_req_" .. lost))
+		if lost ~= "lives" then
+			rec.broken = true
+			if not rec.rescued then
+				message = message .. " " .. text("ironman_expanded_invictus_rescue")
+			end
+			ironman_expanded_record.write(rec)
+		end
+		notify(message, "device\\pda\\pda_alarm")
+	end
+	invictus_open = possible
+end
+
+------------------------------------------------------------------------------------------------------------------
+-- the session
+------------------------------------------------------------------------------------------------------------------
+local function join(im)
+	local now = game_seconds()
+	rec = {
+		version = 1, uuid = im.uuid, name = db.actor:character_name(), faction = get_actor_true_community(), joined = now, late = now > 7200, join_count = im.death_count,
+		set = rules_from_mcm(), setup_hours = cfg.setup_hours, played = 0, lost_total = 0, n = 0, cur = 0, cur_lost = 0,
+		taken = 0, reload_taken = 0, deaths = 0, debt_total = 0, furthest = now, reload_count = 0, reloads = {},
+	}
+	notify(text(rec.late and "ironman_expanded_joined_late" or "ironman_expanded_joined", cfg.setup_hours))
+end
+
+local function tell_load(im)
+	if loaded.why == "death" then
+		notify(text("ironman_expanded_died", lives_left(im)))
+	elseif loaded.why == "life" then
+		notify(text("ironman_expanded_charged_life", minutes_text(loaded.lost), lives_left(im)))
+	elseif loaded.why == "debt" or loaded.why == "pardon" or loaded.why == "rescue" or loaded.why == "crash" or loaded.why == "stopped" then
+		notify(text("ironman_expanded_loaded_" .. loaded.why))
+	end
+end
+
+local function first_update()
+	local im = state()
+	if refused then
+		actor_menu.set_msg(1, text("ironman_expanded_refuse_" .. refused.refuse), 10)
+		CreateTimeEvent("ironman_expanded", "leave", 5, function()
+			ironman_expanded_guard.console("disconnect")
+			return true
+		end)
+		return
+	end
+	if not im then
+		return
+	end
+	im.death_count = im.death_count + hidden
+	hidden = 0
+	load_settings()
+	for key in pairs(STRICTER) do
+		seen[key] = cfg[key]
+	end
+	if not rec then
+		join(im)
+		last_game = rec.joined
+	end
+	rec.open, rec.token = true, os.time() .. "_" .. math.random(1000000)
+	rec.debug = rec.debug or DEV_DEBUG or nil
+	printf("%s", ironman_expanded_record.session_mark(rec.token))
+	last_time, last_write, last_count, sleep_base = time_global(), 0, im.death_count, im.sleep_hrs
+	invictus_open = im.ie and im.ie.invictus
+	if loaded and cfg.messages then
+		tell_load(im)
+	end
+	check_invictus()
+	if sleeping_ironman_mcm then
+		notify(text("ironman_expanded_sleeping_ironman"))
+	end
+	ironman_expanded_record.write(rec)
+	ironman_expanded_ui.refresh(rec, im)
+end
+
+local function on_update()
+	local time = time_global()
+	if not (rec and rec.open) or time - last_time < TICK then
+		return
+	end
+	local passed = time - last_time
+	last_time = time
+	local actor, im = db.actor, state()
+	if not actor:alive() then
+		return
+	end
+	rec.played = rec.played + passed / 1000
+	rec.cur_lost = rec.cur_lost + passed / 1000
+	count_time(im, game_seconds(), passed)
+	count_taken(im)
+	grant_due(im)
+	last_count, sleep_base = im.death_count, im.sleep_hrs
+	local danger = in_danger()
+	last_write = last_write + passed / 1000
+	if danger ~= rec.danger_now or last_write >= HEARTBEAT then
+		rec.danger_now = danger
+		rec.danger = rec.danger or danger
+		last_write = 0
+		check_invictus()
+		ironman_expanded_record.write(rec)
+	end
+	ironman_expanded_ui.refresh(rec, im)
+end
+
+local function on_sleep(hours)
+	if not (rec and rec.open) then
+		return
+	end
+	local im = state()
+	-- vanilla takes all slept hours off the waiting time (not in the first session): set the run's own share, whoever counted before us
+	sleep_base = sleep_base + hours * (1 - rec.set.sleep / 100)
+	im.sleep_hrs = sleep_base
+	slept = slept + hours
+end
+
+local function save_state(m)
+	if not (rec and rec.open and m.ironman) then
+		return
+	end
+	local im = m.ironman
+	count_taken(im)
+	check_invictus()                                          -- a loss this save makes final must not look unsaved later
+	local _, possible = invictus()
+	rec.n = rec.n + 1
+	rec.prev, rec.cur = rec.cur, rec.n
+	rec.cur_lost, rec.danger_now = 0, in_danger()
+	rec.danger, rec.broken = rec.danger_now, nil
+	ironman_expanded_record.write(rec)
+	im.ie = {
+		version = 1, n = rec.n, played = rec.played, taken = rec.taken, reload_taken = rec.reload_taken, base = im.death_count, time = last_game, slept = slept, invictus = possible,
+		record = dup_table(rec),
+	}
+end
+
+local function on_before_death(who)
+	cause = who and who ~= 0 and level.object_by_id(who) or nil
+	cause = cause and (IsStalker(cause) and cause:character_name() or IsMonster(cause) and text("ironman_expanded_cause_mutant"))
+		or text("ironman_expanded_cause_zone")
+end
+
+local function on_death()
+	if not (rec and rec.open) then
+		return
+	end
+	local im = state()
+	rec.taken, rec.deaths, rec.died = rec.taken + 1, rec.deaths + 1, true
+	if im.death_count + 1 >= im.death_limit then
+		rec.ended = true
+	end
+	ironman_expanded_record.write(rec)
+	if rec.ended then
+		ironman_expanded_ui.show_death(rec, im, cause)
+	end
+end
+
+local function on_destroy()
+	if rec then
+		rec.open = false
+		ironman_expanded_record.write(rec)
+	end
+	ironman_expanded_ui.remove()
+	rec = nil
+end
+
+local function on_option_change()
+	load_settings()
+	if rec and rec.open then
+		merge_settings()
+		ironman_expanded_ui.apply_settings()
+		ironman_expanded_ui.refresh(rec, state())
+	end
+end
+
+local function on_key(dik)
+	if dik == cfg.key and rec and rec.open and actor_menu.is_hud_free() then
+		notify(ironman_expanded_ui.short_text(rec, state()))
+	end
+end
+
+local function on_achievement(id)
+	if id == "invictus" and rec then
+		ironman_expanded_ui.show_victory(rec, state())
+	end
+end
+
+function on_game_start()
+	patch_timer()
+	ironman_expanded_guard.install()
+	ironman_expanded_ui.patch_page()
+	RegisterScriptCallback("load_state", load_state)
+	RegisterScriptCallback("save_state", save_state)
+	RegisterScriptCallback("actor_on_first_update", first_update)
+	RegisterScriptCallback("actor_on_update", on_update)
+	RegisterScriptCallback("actor_on_sleep", on_sleep)
+	RegisterScriptCallback("actor_on_before_death", on_before_death)
+	RegisterScriptCallback("actor_on_death", on_death)
+	RegisterScriptCallback("actor_on_net_destroy", on_destroy)
+	RegisterScriptCallback("on_option_change", on_option_change)
+	RegisterScriptCallback("on_key_press", on_key)
+	RegisterScriptCallback("actor_on_achievement_earned", on_achievement)
+end

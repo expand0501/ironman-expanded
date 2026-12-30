@@ -1,0 +1,255 @@
+-- Ironman Expanded by Expand
+-- What the player sees: the "Ironman State" page of the PDA guide, the on-screen counter, the summary of a finished run.
+-- luacheck: globals ironman_expanded IronmanExpandedCounter IronmanExpandedSummary
+
+local COLORS = {
+	white = { 230, 230, 230 }, grey = { 150, 150, 150 }, green = { 120, 220, 120 }, amber = { 240, 180, 60 }, red = { 230, 80, 70 },
+}
+local STATE_COLOR = { met = "pda_green", risk = "pda_yellow", lost = "d_red", open = "ui_gray_1" }
+local NL = " \\n"
+
+local counter, overlay, victory
+
+local function T(id, ...)
+	return ironman_expanded.text("ironman_expanded_" .. id, ...)
+end
+
+local function days_hours(seconds)
+	local hours = math.floor(seconds / 3600)
+	return T("days_hours", math.floor(hours / 24), hours % 24)
+end
+
+local function hours_minutes(seconds)
+	return T("hours_minutes", math.floor(seconds / 3600), math.floor(seconds / 60) % 60)
+end
+
+local function next_text(im)
+	local left = ironman_expanded.next_life(im)
+	return left and hours_minutes(left) or T("never")
+end
+
+function short_text(rec, im)
+	return T("key_text", ironman_expanded.lives_left(im), next_text(im), days_hours(ironman_expanded.game_seconds()))
+end
+
+------------------------------------------------------------------------------------------------------------------
+-- counter
+------------------------------------------------------------------------------------------------------------------
+class "IronmanExpandedCounter" (CUIScriptWnd)
+function IronmanExpandedCounter:__init() super()
+	self:SetWndRect(Frect():set(0, 0, 1024, 768))
+	local xml = CScriptXmlInit()
+	xml:ParseFile("ui_ironman_expanded.xml")
+	self.line = xml:InitTextWnd("counter", self)
+	self.last = ""
+end
+
+function apply_settings()
+	local cfg = ironman_expanded.cfg
+	if not cfg.hud then
+		if counter then
+			get_hud():RemoveDialogToRender(counter)
+			counter = nil
+		end
+		return
+	end
+	if not counter then
+		counter = IronmanExpandedCounter()
+		get_hud():AddDialogToRender(counter)
+	end
+	local c = COLORS[cfg.hud_color] or COLORS.white
+	counter.line:SetTextColor(GetARGB(255, c[1], c[2], c[3]))
+	counter.line:SetWndPos(vector2():set(cfg.hud_x, cfg.hud_y))
+end
+
+local function counter_text(rec, im)
+	local cfg, lines = ironman_expanded.cfg, {}
+	if cfg.hud_lives then
+		lines[#lines + 1] = T("hud_lives", ironman_expanded.lives_left(im))
+	end
+	if cfg.hud_next then
+		lines[#lines + 1] = T("hud_next", next_text(im))
+	end
+	if cfg.hud_survived then
+		lines[#lines + 1] = T("hud_survived", days_hours(ironman_expanded.game_seconds()))
+	end
+	if cfg.hud_real then
+		lines[#lines + 1] = T("hud_real", hours_minutes(rec.played))
+	end
+	return table.concat(lines, "\\n")
+end
+
+function refresh(rec, im)
+	if ironman_expanded.cfg.hud and not counter then
+		apply_settings()
+	end
+	if not counter then
+		return
+	end
+	local s = main_hud_shown() and counter_text(rec, im) or ""
+	if s ~= counter.last then
+		counter.last = s
+		counter.line:SetText(s)
+	end
+end
+
+------------------------------------------------------------------------------------------------------------------
+-- PDA page
+------------------------------------------------------------------------------------------------------------------
+local function row(label, value, color)
+	return utils_xml.get_color("ui_gray_1") .. label .. ": " .. utils_xml.get_color(color or "pda_white") .. tostring(value) .. NL
+end
+
+local function head(id)
+	return NL .. utils_xml.get_color("pda_blue") .. T(id) .. NL
+end
+
+local function rule_text(rec, key)
+	local v = rec.set[key]
+	if key == "sleep" then
+		return v .. " %"
+	elseif key == "max_lives" then
+		return v == 0 and T("no_limit") or v
+	elseif key == "pardon_days" then
+		return v == 0 and T("never") or T("every_days", v)
+	end
+	return T(v and "yes" or "no")
+end
+
+function page_text(rec, im)
+	local s = head("page_lives")
+	local lives = ironman_expanded.lives_left(im)
+	s = s .. row(T("lives"), lives, lives > 1 and "pda_green" or "d_red")
+	s = s .. row(T("next"), next_text(im))
+	local debt = ironman_expanded.debt(im)
+	if debt > 0 then
+		s = s .. row(T("debt"), debt, "pda_yellow")
+	end
+	s = s .. row(T("deaths"), rec.deaths) .. row(T("reloads"), rec.reload_count)
+
+	s = s .. head("page_time")
+	s = s .. row(T("survived"), days_hours(ironman_expanded.game_seconds())) .. row(T("real"), hours_minutes(rec.played))
+	s = s .. row(T("lost_time"), hours_minutes(rec.lost_total))
+
+	s = s .. head("page_invictus")
+	local list, possible = ironman_expanded.invictus()
+	if game_achievements.has_achievement("invictus") then
+		s = s .. utils_xml.get_color("pda_green") .. T("invictus_earned") .. NL
+	else
+		s = s .. utils_xml.get_color(possible and "pda_green" or "d_red") .. T(possible and "invictus_possible" or "invictus_gone") .. NL
+		for _, e in ipairs(list) do
+			s = s .. row(T("req_" .. e.id), T("state_" .. e.state), STATE_COLOR[e.state])
+		end
+	end
+
+	s = s .. head("page_rules")
+	for _, key in ipairs({ "sleep", "travel", "max_lives", "reload_cost", "reload_invictus", "pardon_days", "exit_save" }) do
+		s = s .. row(T("rule_" .. key), rule_text(rec, key))
+	end
+	if ironman_expanded.in_setup() then
+		s = s .. utils_xml.get_color("pda_yellow") .. T("setup_open") .. NL
+	end
+	if rec.late then
+		s = s .. utils_xml.get_color("pda_yellow") .. T("note_late") .. NL
+	end
+	if rec.debug then
+		s = s .. utils_xml.get_color("d_red") .. T("note_debug") .. NL
+	end
+
+	if #rec.reloads > 0 then
+		s = s .. head("page_reloads")
+		for i = #rec.reloads, 1, -1 do
+			local e = rec.reloads[i]
+			s = s .. row(days_hours(e.time), T("reload_" .. e.why, ironman_expanded.minutes_text(e.lost)))
+		end
+	end
+	return s
+end
+
+function patch_page()
+	-- the page's text is built in this one global function, there is no callback for it
+	local describe = ui_pda_encyclopedia_tab.UpdateDescr
+	ui_pda_encyclopedia_tab.UpdateDescr = function(section, str, ...)
+		if section == "encyclopedia__notes__ironman" then
+			local rec, im = ironman_expanded.live()
+			if rec and rec.open then
+				return page_text(rec, im)
+			end
+		end
+		return describe(section, str, ...)
+	end
+end
+
+------------------------------------------------------------------------------------------------------------------
+-- summary: over the death screen on the last life, as a window when Invictus is earned
+------------------------------------------------------------------------------------------------------------------
+local function summary_text(rec, im, cause)
+	local actor, count = db.actor, game_statistics.get_statistic_count
+	local lines = {
+		T("sum_who", rec.name, game.translate_string(rec.faction)),
+		T("sum_survived", days_hours(ironman_expanded.game_seconds())),
+		T("sum_real", hours_minutes(rec.played)),
+		T("sum_deaths", rec.deaths, rec.reload_count),
+		T("sum_kills", count("killed_stalkers"), count("killed_monsters")),
+		T("sum_money", actor:money()),
+	}
+	if cause then
+		lines[#lines + 1] = T("sum_cause", cause)
+	end
+	return table.concat(lines, "\\n")
+end
+
+class "IronmanExpandedSummary" (CUIScriptWnd)
+function IronmanExpandedSummary:__init(title, body, closable) super()
+	self:SetWndRect(Frect():set(0, 0, 1024, 768))
+	local xml = CScriptXmlInit()
+	xml:ParseFile("ui_ironman_expanded.xml")
+	xml:InitStatic("summary", self)
+	xml:InitTextWnd("summary_title", self):SetText(title)
+	xml:InitTextWnd("summary_text", self):SetText(body)
+	xml:InitTextWnd("summary_hint", self):SetText(closable and T("sum_close") or "")
+end
+
+function IronmanExpandedSummary:OnKeyboard(dik, action)
+	if action == ui_events.WINDOW_KEY_PRESSED and (dik == DIK_keys.DIK_ESCAPE or dik == DIK_keys.DIK_RETURN) then
+		self:HideDialog()
+		Unregister_UI("IronmanExpandedSummary")
+		victory = nil
+	end
+	return true
+end
+
+function show_death(rec, im, cause)
+	overlay = IronmanExpandedSummary(T("sum_ended"), summary_text(rec, im, cause))
+	get_hud():AddDialogToRender(overlay)
+end
+
+function show_victory(rec, im)
+	CreateTimeEvent("ironman_expanded", "victory", 3, function()
+		if not db.actor:alive() then
+			return true
+		end
+		if not actor_menu.is_hud_free() then
+			return false
+		end
+		victory = IronmanExpandedSummary(T("sum_victory"), summary_text(rec, im), true)
+		victory:ShowDialog(true)
+		Register_UI("IronmanExpandedSummary", "ironman_expanded_ui")
+		return true
+	end)
+end
+
+function remove()
+	local hud = get_hud()
+	if counter then
+		hud:RemoveDialogToRender(counter)
+	end
+	if overlay then
+		hud:RemoveDialogToRender(overlay)
+	end
+	if victory then
+		victory:HideDialog()
+		Unregister_UI("IronmanExpandedSummary")
+	end
+	counter, overlay, victory = nil, nil, nil
+end

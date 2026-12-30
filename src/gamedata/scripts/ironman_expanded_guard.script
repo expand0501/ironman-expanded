@@ -1,0 +1,169 @@
+-- Ironman Expanded by Expand
+-- What happens before a load, before quitting and before a difficulty change: warnings, refusals and the exit save.
+-- The load itself is judged again in ironman_expanded.load_state, so a way around this file costs the same.
+-- luacheck: globals ironman_expanded ironman_expanded_record
+
+local ASK_TIME = 20            -- s in which the same key or button again means yes
+
+local original                 -- exec_console_cmd before us
+local approved                 -- a save the player confirmed in the load menu
+local asked, asked_at          -- what the last warning was about
+local menu                     -- the main menu window
+
+function console(command)
+	original(command)
+end
+
+local function say(message)
+	if level.present() then
+		original("main_menu off")
+		device():pause(false)                                 -- the quick load key pauses the game before it loads
+		actor_menu.set_msg(1, message, 8)
+	elseif menu then
+		menu:SetMsg(message, 8)
+	end
+end
+
+-- first time: show the warning; again within ASK_TIME: yes
+local function confirmed(what, message)
+	if asked == what and os.time() - asked_at <= ASK_TIME then
+		asked = nil
+		return true
+	end
+	asked, asked_at = what, os.time()
+	say(message .. " " .. ironman_expanded.text("ironman_expanded_again"))
+	return false
+end
+
+local function allow_load(name)
+	if name == approved then
+		approved = nil
+		return true
+	end
+	local kind, message = ironman_expanded.verdict_text(ironman_expanded.preview(name))
+	if kind == "refuse" then
+		say(message)
+		return false
+	end
+	return kind ~= "warn" or confirmed("load " .. name, message)
+end
+
+local function exit_name(rec)
+	return user_name() .. " - ironman exit " .. rec.uuid:match("%d%d?%d?%d?$")
+end
+
+local function allow_quit(rec)
+	-- a broken Invictus can be saved by going back to the last save: no exit save over it
+	if not db.actor:alive() or rec.cur_lost <= 2 or rec.broken and not rec.rescued then
+		return true
+	end
+	local danger = ironman_expanded.in_danger()
+	if rec.set.exit_save and not danger then
+		local before = rec.n
+		original("save " .. exit_name(rec))
+		if rec.n > before then
+			return true
+		end
+		printf("! [Ironman Expanded] the exit save was not written")
+	end
+	if not rec.set.reload_cost or not danger and not rec.danger and rec.cur_lost < 50 then
+		return true
+	end
+	return confirmed("quit", ironman_expanded.text(rec.set.exit_save and danger and "ironman_expanded_quit_danger" or "ironman_expanded_quit_unsaved",
+		ironman_expanded.minutes_text(rec.cur_lost)))
+end
+
+local function save_to_load(command)
+	local name = command:match("^%s*load%s+(.-)%s*$") or command:match("^%s*start%s+server%((.-)/single/alife/load")
+	if name then
+		return name
+	end
+	return command:match("^%s*load_last_save%s*$") and ironman_expanded_record.newest_save()
+end
+
+local function patch_console()
+	-- the only place every menu, key and script passes on its way to a load or quit; there is no callback before it
+	original = exec_console_cmd
+	_G.exec_console_cmd = function(command, ...)
+		if type(command) == "string" then
+			local name = save_to_load(command)
+			if name then
+				if not allow_load(name) then
+					return
+				end
+			elseif command == "quit" or command == "disconnect" then
+				local rec = ironman_expanded.live()
+				if rec and rec.open and level.present() and not allow_quit(rec) then
+					return
+				end
+			end
+		end
+		return original(command, ...)
+	end
+end
+
+local function patch_load_menu()
+	-- the warning belongs into the menu's own question; the dialog has no callback
+	local dialog = ui_load_dialog.UILoadDialog
+	local click, go = dialog.OnButton_load_clicked, dialog.load_game_internal
+	dialog.OnButton_load_clicked = function(self)
+		local item = self.list_box:GetSize() > 0 and self.list_box:GetSelectedItem()
+		local kind, message
+		if item then
+			kind, message = ironman_expanded.verdict_text(ironman_expanded.preview(item.fn:GetText()))
+		end
+		if not kind then
+			return click(self)
+		end
+		self.msgbox_id = kind == "warn" and 2 or 0
+		self.message_box:InitMessageBox(kind == "warn" and "message_box_confirm_load_save" or "message_box_invalid_saved_game")
+		self.message_box:SetText(message)
+		self.message_box:ShowDialog(true)
+	end
+	dialog.load_game_internal = function(self)
+		local item = self.list_box:GetSize() > 0 and self.list_box:GetSelectedItem()
+		approved = item and item.fn:GetText()
+		return go(self)
+	end
+end
+
+local function patch_difficulty()
+	-- the options call these two functions directly; one change loses Invictus
+	for _, name in ipairs({ "set_game_factor", "set_eco_factor" }) do
+		local set = game_difficulties[name]
+		game_difficulties[name] = function(...)
+			local rec = ironman_expanded.live()
+			if rec and rec.open and ironman_expanded.cfg.guard then
+				local _, possible = ironman_expanded.invictus()
+				if possible then
+					ironman_expanded.notify(ironman_expanded.text("ironman_expanded_guard_difficulty"))
+					return
+				end
+			end
+			return set(...)
+		end
+	end
+end
+
+local function on_menu(window)
+	menu = window
+end
+
+-- from on_game_start in the game and from on_mcm_load in the main menu, whichever comes first
+function install()
+	if original then
+		return
+	end
+	patch_console()
+	patch_load_menu()
+	patch_difficulty()
+	RegisterScriptCallback("main_menu_on_init", on_menu)
+end
+
+function install_in_menu()
+	if level.present() then
+		return
+	end
+	install()
+	ironman_expanded_record.classify_all()
+end

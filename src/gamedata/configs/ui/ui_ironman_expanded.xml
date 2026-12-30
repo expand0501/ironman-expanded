@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<!-- Ironman Expanded by Expand: on-screen counter and run summary -->
+<w>
+	<counter x="10" y="200" width="300" height="80" complex_mode="1">
+		<text font="letterica18" complex_mode="1" align="l" vert_align="t"/>
+	</counter>
+	<summary x="292" y="150" width="440" height="300" stretch="1">
+		<texture a="230">ui_inGame2_picture_window</texture>
+	</summary>
+	<summary_title x="312" y="170" width="400" height="36">
+		<text font="graffiti32" r="230" g="180" b="60" a="255" align="c" vert_align="c"/>
+	</summary_title>
+	<summary_text x="332" y="222" width="360" height="190" complex_mode="1">
+		<text font="letterica18" r="220" g="220" b="220" a="255" complex_mode="1" align="l" vert_align="t"/>
+	</summary_text>
+	<summary_hint x="312" y="416" width="400" height="20">
+		<text font="letterica16" r="150" g="150" b="150" a="255" align="c" vert_align="c"/>
+	</summary_hint>
+</w>

@@ -1,0 +1,123 @@
+-- Ironman Expanded by Expand
+-- The record of a run: a small file outside the saves, so that loading an old save can't undo what happened.
+-- os.rename and os.remove don't exist in the game, so two files are written in turns: a half written one leaves the other.
+
+local LOG_TAIL = 131072     -- bytes at the end of a log in which a crash report is looked for
+local CRASH_MARKS = { "UnhandledFilter", "xrDebug::fatal", "FATAL ERROR", "[error]Expression", "[error]Description" }
+
+local function folder()
+	return getFS():update_path("$app_data_root$", "") .. "ironman_expanded\\"
+end
+
+local function read_file(path)
+	local f = io.open(path, "rb")
+	if not f then
+		return
+	end
+	local data = f:read("*a")
+	f:close()
+	return data
+end
+
+local function decode(data)
+	if not data or data == "" then
+		return
+	end
+	local ok, t = pcall(marshal.decode, data)   -- a file cut off by a power cut makes marshal raise an error
+	return ok and type(t) == "table" and t or nil
+end
+
+local function base(uuid)
+	return folder() .. tostring(uuid):gsub("[^%w]", "_")
+end
+
+function read(uuid)
+	local a, b = decode(read_file(base(uuid) .. "_a.dat")), decode(read_file(base(uuid) .. "_b.dat"))
+	if a and b then
+		return a.count > b.count and a or b
+	end
+	return a or b
+end
+
+function write(rec)
+	rec.count = (rec.count or 0) + 1
+	lfs.mkdir(folder())
+	local f = io.open(base(rec.uuid) .. (rec.count % 2 == 0 and "_a.dat" or "_b.dat"), "wb")
+	if not f then
+		printf("! [Ironman Expanded] can't write the record of this run in %s", folder())
+		return
+	end
+	f:write(marshal.encode(rec))
+	f:close()
+end
+
+function session_mark(token)
+	return "[Ironman Expanded] session " .. token
+end
+
+-- The last session never closed its record: did its log end with a crash report?
+function classify(rec)
+	if not rec.open then
+		return
+	end
+	local log = read_file(getFS():update_path("$logs$", "") .. "xray_" .. user_name() .. ".bkp")
+	rec.ending = "stopped"
+	if log and log:find(session_mark(rec.token), 1, true) then
+		local tail = log:sub(-LOG_TAIL)
+		for i = 1, #CRASH_MARKS do
+			if tail:find(CRASH_MARKS[i], 1, true) then
+				rec.ending = "error"
+			end
+		end
+	end
+	rec.open = false
+	printf("[Ironman Expanded] the last session of this run ended without closing: %s", rec.ending)
+	write(rec)
+end
+
+-- Main menu, first start after a crash: later starts would have pushed the log with the crash report out.
+function classify_all()
+	if not lfs.attributes(folder(), "mode") then
+		return
+	end
+	for file in lfs.dir(folder()) do
+		if file:find("_a.dat", 1, true) or file:find("_b.dat", 1, true) then
+			local rec = decode(read_file(folder() .. file))
+			rec = rec and read(rec.uuid)
+			if rec then
+				classify(rec)
+			end
+		end
+	end
+end
+
+function read_save(name)
+	local data = read_file(getFS():update_path("$game_saves$", "") .. name .. ".scoc")
+	return decode(data)
+end
+
+local function save_names()
+	local names = {}
+	local list = getFS():file_list_open_ex("$game_saves$", bit_or(FS.FS_ListFiles, FS.FS_RootOnly), "*.scop")
+	list:Sort(FS.FS_sort_by_modif_down)
+	for i = 0, list:Size() - 1 do
+		names[#names + 1] = list:GetAt(i):NameFull():sub(1, -6)
+	end
+	return names
+end
+
+function newest_save()
+	return save_names()[1]
+end
+
+-- Is there a save of this run that was made after point n? Reads every save file: only asked before a load is refused.
+function newer_exists(uuid, n)
+	for _, name in ipairs(save_names()) do
+		local m = read_save(name)
+		local im = m and m.ironman
+		if im and im.uuid == uuid and im.ie and im.ie.n > n then
+			return true
+		end
+	end
+	return false
+end

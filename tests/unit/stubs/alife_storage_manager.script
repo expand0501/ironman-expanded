@@ -1,0 +1,10 @@
+-- the fake game sends load_state itself and never calls the real loader: keep the table it brings
+state = test_state()
+function get_state() return state end
+function decode(t) return test_decode(t) end
+function on_game_start()
+	RegisterScriptCallback("load_state", function(m) state = m end)
+end
+local objects = {}
+function get_se_obj_state(o) objects[o.id] = objects[o.id] or {} return objects[o.id] end
+get_game_obj_state = get_se_obj_state

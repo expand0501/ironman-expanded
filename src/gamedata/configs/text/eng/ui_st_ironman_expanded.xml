@@ -1,0 +1,427 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<!-- Ironman Expanded by Expand (made by tools/make_texts.py) -->
+<string_table>
+	<string id="ui_mcm_menu_ironman_expanded">
+		<text>Ironman Expanded</text>
+	</string>
+	<string id="ironman_expanded_name">
+		<text>Ironman</text>
+	</string>
+	<string id="ironman_expanded_minutes">
+		<text>%d min</text>
+	</string>
+	<string id="ironman_expanded_days_hours">
+		<text>%d d %d h</text>
+	</string>
+	<string id="ironman_expanded_hours_minutes">
+		<text>%d h %02d min</text>
+	</string>
+	<string id="ironman_expanded_never">
+		<text>never</text>
+	</string>
+	<string id="ironman_expanded_every_days">
+		<text>one per %d game days</text>
+	</string>
+	<string id="ironman_expanded_no_limit">
+		<text>no limit</text>
+	</string>
+	<string id="ironman_expanded_yes">
+		<text>yes</text>
+	</string>
+	<string id="ironman_expanded_no">
+		<text>no</text>
+	</string>
+	<string id="ironman_expanded_again">
+		<text>Do it again within 20 seconds to go ahead.</text>
+	</string>
+	<string id="ironman_expanded_key_text">
+		<text>Lives left: %d. Next life in: %s. Survived: %s.</text>
+	</string>
+	<string id="ironman_expanded_joined">
+		<text>Ironman Expanded now keeps the record of this run. You can change its rules in MCM for the next %d game hours.</text>
+	</string>
+	<string id="ironman_expanded_joined_late">
+		<text>Ironman Expanded joined this run midway and keeps its record from now on. You can change its rules in MCM for the next %d game hours.</text>
+	</string>
+	<string id="ironman_expanded_kept_for_next">
+		<text>An easier rule is saved for your next new run. This run keeps its old value.</text>
+	</string>
+	<string id="ironman_expanded_sleeping_ironman">
+		<text>Turn the mod Sleeping Ironman off: Ironman Expanded replaces it.</text>
+	</string>
+	<string id="ironman_expanded_life_earned">
+		<text>You earned a new life. Lives left: %d.</text>
+	</string>
+	<string id="ironman_expanded_debt_paid">
+		<text>The life you earned pays for an earlier reload.</text>
+	</string>
+	<string id="ironman_expanded_died">
+		<text>You died. Lives left: %d.</text>
+	</string>
+	<string id="ironman_expanded_charged_life">
+		<text>You went back %s. This cost a life. Lives left: %d.</text>
+	</string>
+	<string id="ironman_expanded_loaded_debt">
+		<text>You went back on your last life. The next life you earn is cancelled.</text>
+	</string>
+	<string id="ironman_expanded_loaded_pardon">
+		<text>The game stopped while you were in danger. Forgiven this time.</text>
+	</string>
+	<string id="ironman_expanded_loaded_rescue">
+		<text>Going back to save Invictus was free. This works once per run.</text>
+	</string>
+	<string id="ironman_expanded_loaded_crash">
+		<text>The game crashed. Loading your newest save is free.</text>
+	</string>
+	<string id="ironman_expanded_loaded_stopped">
+		<text>The game stopped without an error while you were safe. Loading your newest save is free.</text>
+	</string>
+	<string id="ironman_expanded_warn_life">
+		<text>You will lose %s of play. This costs 1 life (%d -&gt; %d).</text>
+	</string>
+	<string id="ironman_expanded_warn_debt">
+		<text>You will lose %s of play. This is your last life, so the next life you earn will be cancelled.</text>
+	</string>
+	<string id="ironman_expanded_warn_invictus">
+		<text>Invictus will be lost.</text>
+	</string>
+	<string id="ironman_expanded_refuse_ended">
+		<text>This run has ended: its last life is gone. Start a new one.</text>
+	</string>
+	<string id="ironman_expanded_refuse_last">
+		<text>This is your last life and this run earns no new ones. Only your newest save can be loaded.</text>
+	</string>
+	<string id="ironman_expanded_refuse_debug">
+		<text>Debug mode is on. Loading this run would lose Invictus. Start the game without debug mode.</text>
+	</string>
+	<string id="ironman_expanded_quit_danger">
+		<text>You are in danger, so there is no exit save. If you quit now, coming back means losing %s of play and a life.</text>
+	</string>
+	<string id="ironman_expanded_quit_unsaved">
+		<text>Nothing was saved for %s. If you quit now, coming back costs a life.</text>
+	</string>
+	<string id="ironman_expanded_guard_difficulty">
+		<text>Not changed: any change of difficulty would lose Invictus. The Invictus guard can be turned off in MCM.</text>
+	</string>
+	<string id="ironman_expanded_invictus_lost">
+		<text>Invictus is lost. Reason: %s.</text>
+	</string>
+	<string id="ironman_expanded_invictus_rescue">
+		<text>It is not saved yet: load your last save, once per run this is free.</text>
+	</string>
+	<string id="ironman_expanded_cause_mutant">
+		<text>a mutant</text>
+	</string>
+	<string id="ironman_expanded_cause_zone">
+		<text>the Zone</text>
+	</string>
+	<string id="ironman_expanded_page_lives">
+		<text>Lives</text>
+	</string>
+	<string id="ironman_expanded_lives">
+		<text>Lives left</text>
+	</string>
+	<string id="ironman_expanded_next">
+		<text>Next life in</text>
+	</string>
+	<string id="ironman_expanded_debt">
+		<text>Earned lives that will be cancelled</text>
+	</string>
+	<string id="ironman_expanded_deaths">
+		<text>Deaths</text>
+	</string>
+	<string id="ironman_expanded_reloads">
+		<text>Reloads</text>
+	</string>
+	<string id="ironman_expanded_page_time">
+		<text>Time</text>
+	</string>
+	<string id="ironman_expanded_survived">
+		<text>Survived in the Zone</text>
+	</string>
+	<string id="ironman_expanded_real">
+		<text>Real time played</text>
+	</string>
+	<string id="ironman_expanded_lost_time">
+		<text>Lost to reloads</text>
+	</string>
+	<string id="ironman_expanded_page_invictus">
+		<text>Invictus</text>
+	</string>
+	<string id="ironman_expanded_invictus_earned">
+		<text>Earned.</text>
+	</string>
+	<string id="ironman_expanded_invictus_possible">
+		<text>Still possible.</text>
+	</string>
+	<string id="ironman_expanded_invictus_gone">
+		<text>No longer possible in this run.</text>
+	</string>
+	<string id="ironman_expanded_req_story">
+		<text>Story mode</text>
+	</string>
+	<string id="ironman_expanded_req_ironman">
+		<text>Ironman since day 1</text>
+	</string>
+	<string id="ironman_expanded_req_difficulty">
+		<text>Hardest difficulty, never changed</text>
+	</string>
+	<string id="ironman_expanded_req_debug">
+		<text>No debug mode</text>
+	</string>
+	<string id="ironman_expanded_req_lives">
+		<text>Never two lives down at once</text>
+	</string>
+	<string id="ironman_expanded_req_quests">
+		<text>Operation Afterglow finished</text>
+	</string>
+	<string id="ironman_expanded_state_met">
+		<text>met</text>
+	</string>
+	<string id="ironman_expanded_state_risk">
+		<text>at risk, one more lost life ends it</text>
+	</string>
+	<string id="ironman_expanded_state_lost">
+		<text>lost</text>
+	</string>
+	<string id="ironman_expanded_state_open">
+		<text>not yet</text>
+	</string>
+	<string id="ironman_expanded_page_rules">
+		<text>Rules of this run</text>
+	</string>
+	<string id="ironman_expanded_rule_sleep">
+		<text>Sleep that counts towards a life</text>
+	</string>
+	<string id="ironman_expanded_rule_travel">
+		<text>Skipped hours count</text>
+	</string>
+	<string id="ironman_expanded_rule_max_lives">
+		<text>Most lives you can hold</text>
+	</string>
+	<string id="ironman_expanded_rule_reload_cost">
+		<text>Reloads cost a life</text>
+	</string>
+	<string id="ironman_expanded_rule_reload_invictus">
+		<text>Reloads count for Invictus</text>
+	</string>
+	<string id="ironman_expanded_rule_pardon_days">
+		<text>Pardon after a freeze in danger</text>
+	</string>
+	<string id="ironman_expanded_rule_exit_save">
+		<text>Exit save</text>
+	</string>
+	<string id="ironman_expanded_setup_open">
+		<text>The rules can still be changed freely.</text>
+	</string>
+	<string id="ironman_expanded_note_late">
+		<text>The mod joined this run midway: nothing is known about the time before.</text>
+	</string>
+	<string id="ironman_expanded_note_debug">
+		<text>Debug mode was used in this run.</text>
+	</string>
+	<string id="ironman_expanded_page_reloads">
+		<text>Reloads to an older save</text>
+	</string>
+	<string id="ironman_expanded_reload_life">
+		<text>%s lost, a life paid</text>
+	</string>
+	<string id="ironman_expanded_reload_debt">
+		<text>%s lost, the next life cancelled</text>
+	</string>
+	<string id="ironman_expanded_reload_record">
+		<text>%s lost, free</text>
+	</string>
+	<string id="ironman_expanded_reload_newest">
+		<text>%s lost, newest save on the last life</text>
+	</string>
+	<string id="ironman_expanded_hud_lives">
+		<text>Lives: %d</text>
+	</string>
+	<string id="ironman_expanded_hud_next">
+		<text>Next life: %s</text>
+	</string>
+	<string id="ironman_expanded_hud_survived">
+		<text>Survived: %s</text>
+	</string>
+	<string id="ironman_expanded_hud_real">
+		<text>Played: %s</text>
+	</string>
+	<string id="ironman_expanded_sum_ended">
+		<text>The run has ended</text>
+	</string>
+	<string id="ironman_expanded_sum_victory">
+		<text>Invictus</text>
+	</string>
+	<string id="ironman_expanded_sum_close">
+		<text>Esc or Enter: close</text>
+	</string>
+	<string id="ironman_expanded_sum_who">
+		<text>%s, %s</text>
+	</string>
+	<string id="ironman_expanded_sum_survived">
+		<text>Survived in the Zone: %s</text>
+	</string>
+	<string id="ironman_expanded_sum_real">
+		<text>Real time played: %s</text>
+	</string>
+	<string id="ironman_expanded_sum_deaths">
+		<text>Deaths: %d, reloads: %d</text>
+	</string>
+	<string id="ironman_expanded_sum_kills">
+		<text>Killed: %d people, %d mutants</text>
+	</string>
+	<string id="ironman_expanded_sum_money">
+		<text>Money: %d RU</text>
+	</string>
+	<string id="ironman_expanded_sum_cause">
+		<text>Killed by: %s</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_title">
+		<text>Ironman Expanded</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_credits">
+		<text>Ironman Expanded by Expand. Lives, time to the next life, Invictus and fair reloads for Ironman runs. Works only in a run started with Ironman. The details of your run are in the PDA: Guide, Notes, Ironman State.</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_rules_info">
+		<text>Rules of a run. Change them while the run is loaded. A stricter value always counts at once, an easier one only during the setup time, otherwise from your next new run.</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_sleep">
+		<text>Sleep that counts towards a life (%)</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_sleep_desc">
+		<text>How much of the time you sleep counts towards the next life. 0: only waking hours count, as in the base game. 100: every hour asleep counts. Lower is stricter.</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_travel">
+		<text>Skipped hours count towards a life</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_travel_desc">
+		<text>On: hours skipped by fast travel or while you are being rescued count towards the next life, as in the base game. Off: only hours you really played count. Off is stricter.</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_max_lives">
+		<text>Most lives you can hold</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_max_lives_desc">
+		<text>At this number of lives an earned life is not added and its time is used up. 0: no limit. Lower is stricter.</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_reload_cost">
+		<text>Loading an older state costs a life</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_reload_cost_desc">
+		<text>On: a load that throws away more than a minute of play, or any fight, costs a life. On your last life the next earned life is cancelled instead; if the run earns no lives, only the newest save can be loaded. Crashes with an error, map changes and loads after a death are free. Off: such loads are only listed in the PDA.</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_reload_invictus">
+		<text>Reload lives count for Invictus</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_reload_invictus_desc">
+		<text>On: a life paid for a reload counts like a death, and being two lives down loses Invictus. Off: only real deaths count for Invictus. On is stricter.</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_pardon_days">
+		<text>Pardon after a freeze in danger (game days)</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_pardon_days_desc">
+		<text>If the game freezes or is killed without an error while you fight, bleed or are badly hurt, coming back costs a life. Once in this many game days it is forgiven. 0: never forgiven. Higher is stricter. If you were safe it is always free.</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_exit_save">
+		<text>Exit save anywhere</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_exit_save_desc">
+		<text>On: quitting from the menu saves the game wherever you are, but not in danger. It is no free checkpoint: loading it again after playing on costs a life. Off: save yourself before you quit. Alt+F4 never saves. Off is stricter.</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_setup_hours">
+		<text>Setup time of a new run (game hours)</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_setup_hours_desc">
+		<text>For this long after a run starts, its rules can be changed in both directions. A run keeps the value it started with.</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_free_info">
+		<text>These can be changed at any time.</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_guard">
+		<text>Invictus guard</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_guard_desc">
+		<text>While a run can still earn Invictus: difficulty changes in the options are refused, and the save is not loaded in debug mode.</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_key">
+		<text>Ironman Expanded: show lives</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_key_desc">
+		<text>Shows your lives, the time to the next life and how long you have survived.</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_messages">
+		<text>Messages about lives</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_messages_desc">
+		<text>A message when you earn or lose a life or when a reload was forgiven. Warnings before a load always appear.</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_hud">
+		<text>On-screen counter</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_hud_desc">
+		<text>A small text on the screen with the lines chosen below.</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_hud_lives">
+		<text>Counter: lives</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_hud_lives_desc">
+		<text>Shows how many lives are left.</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_hud_next">
+		<text>Counter: time to the next life</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_hud_next_desc">
+		<text>Shows the game time until the next life is earned.</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_hud_survived">
+		<text>Counter: time survived</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_hud_survived_desc">
+		<text>Shows the game days and hours since the start of the run, sleep included.</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_hud_real">
+		<text>Counter: real time played</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_hud_real_desc">
+		<text>Shows the real hours played in this run, time lost to reloads included.</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_hud_x">
+		<text>Counter: left to right</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_hud_x_desc">
+		<text>Position of the counter. 0: left edge, 1000: right edge.</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_hud_y">
+		<text>Counter: top to bottom</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_hud_y_desc">
+		<text>Position of the counter. 0: top edge, 740: bottom edge.</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_hud_color">
+		<text>Counter: color</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_hud_color_desc">
+		<text>Color of the counter's text.</text>
+	</string>
+	<string id="ironman_expanded_hud_color_lst_white">
+		<text>White</text>
+	</string>
+	<string id="ironman_expanded_hud_color_lst_grey">
+		<text>Grey</text>
+	</string>
+	<string id="ironman_expanded_hud_color_lst_green">
+		<text>Green</text>
+	</string>
+	<string id="ironman_expanded_hud_color_lst_amber">
+		<text>Amber</text>
+	</string>
+	<string id="ironman_expanded_hud_color_lst_red">
+		<text>Red</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_debug">
+		<text>Debug log</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_debug_desc">
+		<text>Writes what the mod does to the game log. Only for bug reports.</text>
+	</string>
+</string_table>

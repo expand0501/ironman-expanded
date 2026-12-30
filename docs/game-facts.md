@@ -1,0 +1,18 @@
+# Checked game facts (V = `reference\anomaly-1.5.3\scripts`, B = `reference\repos\xray-monolith-baseline`)
+
+- Lives: `alife_storage_manager.get_state().ironman` = `uuid, death_limit, death_count, granted_lives, life_feature, life_cycle, sleep_hrs`
+  (V `ui_mm_faction_select.script:56`). `gamemode_ironman` keeps the same table after a load; in the very first session it has none, so vanilla
+  neither grants lives nor counts sleep until the first load.
+- A death: vanilla adds 1 to `death_count` in every save file of the run in the save folder and deletes them at the limit, also when the
+  death is cancelled (V `gamemode_ironman.script:101`). Revival System takes that handler over and calls it only for deaths that count.
+- `ironman_flag_died` is given on the first update when `death_count > 1`; a granted life takes 1 off (V `gamemode_ironman.script:86, 32`).
+- Invictus: V `game_achievements.script:711`. `debug_mode_flag_on` is given in `on_game_load` (V `game_statistics.script:248`).
+- Difficulty changes in the options go through `game_difficulties.set_game_factor` / `set_eco_factor` only (V `ui_options.script:958`).
+- `os.remove`, `os.rename` are switched off in the engine; `io.open` and `lfs` work.
+- At start the engine renames the last log to `xray_<user>.bkp` (B `xrCore/log.cpp:290`). A crash ends it with `UnhandledFilter`,
+  `xrDebug::fatal` or `[error]` lines (own logs of 2026-10/11); a kill leaves none.
+- Quit and Alt+F4 both run `disconnect` + `quit` (B `xrEngine/Device_wndproc.cpp:53`), so `actor_on_net_destroy` comes; a crash never sends it. Inference for Alt+F4.
+- `main_menu:__init` runs `ui_mcm.init_opt_base()` before anything else (MCM `ui_main_menu.script`): `on_mcm_load` is the first code of ours in the main menu.
+- `UpdateDescr` of `ui_pda_encyclopedia_tab` is global in its module and draws "Ironman State" (V `:745, 878`).
+
+Seen in the game (run 20261230-135919): a console `save` is finished when the command returns; `lfs` and `marshal` work on the record.
