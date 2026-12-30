@@ -29,4 +29,7 @@ Time thrown away was simulated by raising `cur_lost` where noted (*).
 
 - Expand: no timer, counter or failed-load detection for a broken newest save on the last life; the refusal says to delete it, then the one before loads.
 - A refusal by key shows a short line in the middle and the full text as a PDA message. The exit save is named after the run's whole number.
-- 29 offline tests passed; gamma-reviewer: no findings. Not played: MO2 was open with a profile where the mod is off.
+- 29 offline tests passed; gamma-reviewer: no findings.
+- Played through the live link (`Claude Test V2`, run set to 1 life without earned lives by script, 5 lost minutes added by script): refusal by command and in
+  the load menu, both texts fit in English; after deleting the newest save the older one loads, no life taken, listed on the PDA page; `quit` wrote the exit
+  save, its long name fits in the load list. Loading it was only judged free, not done. Not played: Russian on screen.
