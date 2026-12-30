@@ -31,6 +31,9 @@
 	<string id="ironman_expanded_no">
 		<text>no</text>
 	</string>
+	<string id="ironman_expanded_refused">
+		<text>This save can't be loaded.</text>
+	</string>
 	<string id="ironman_expanded_again">
 		<text>Do it again within 20 seconds to go ahead.</text>
 	</string>
@@ -89,7 +92,7 @@
 		<text>This run has ended: its last life is gone. Start a new one.</text>
 	</string>
 	<string id="ironman_expanded_refuse_last">
-		<text>This is your last life and this run earns no new ones. Only your newest save can be loaded.</text>
+		<text>This is your last life and this run earns no new ones. Only your newest save can be loaded. If it is broken, delete it, and the one before it can be loaded.</text>
 	</string>
 	<string id="ironman_expanded_refuse_debug">
 		<text>Debug mode is on. Loading this run would lose Invictus. Start the game without debug mode.</text>

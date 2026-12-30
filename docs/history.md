@@ -24,3 +24,9 @@ Time thrown away was simulated by raising `cur_lost` where noted (*).
 - **Found and fixed:** Revival System's black death screen covered the summary: it is now drawn 2 s later and higher.
 - After both real deaths the save files made in that same game session kept their old death count (seen twice, cause not looked for); our record counted right.
 - Not played: a real crash with an error, travel, Hardcore Saves' own quickload, New Game with Ironman ticked, Invictus without debug mode, Russian on screen.
+
+## 1.0.0-test3 (2026-12-30)
+
+- Expand: no timer, counter or failed-load detection for a broken newest save on the last life; the refusal says to delete it, then the one before loads.
+- A refusal by key shows a short line in the middle and the full text as a PDA message. The exit save is named after the run's whole number.
+- 29 offline tests passed; gamma-reviewer: no findings. Not played: MO2 was open with a profile where the mod is off.

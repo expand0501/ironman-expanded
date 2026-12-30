@@ -231,7 +231,7 @@ T.test("quit: exit save, danger asks, nothing to lose goes", function()
 	local go = console(w)
 	S.save(w, "a") go("quit") T.eq(commands(w, "quit"), 1)
 	w:advance(200000, 1000)
-	go("quit") T.eq(commands(w, "save " .. w.G.user_name() .. " - ironman exit 2345"), 1)
+	go("quit") T.eq(commands(w, "save " .. w.G.user_name() .. " - ironman exit 12345"), 1)
 	T.eq(commands(w, "quit"), 1)                          -- the fake console saved nothing: warned instead
 	go("quit") T.eq(commands(w, "quit"), 2)
 	w.G.ironman_expanded.in_danger = function() return true end
@@ -256,6 +256,17 @@ T.test("an early save does not open the setup time again", function()
 	w.G.game.get_game_time = function() return w:ctime(601) end
 	w:set("ironman_expanded/reload_cost", false)
 	T.eq(S.rec(w).set.reload_cost, true)
+end)
+
+T.test("a refusal by key: short line in the middle, the way out as a PDA message", function()
+	local w = S.game{ ironman = { death_limit = 1, life_feature = false } }
+	S.save(w, "a") w:advance(200000, 1000) S.save(w, "b") w:advance(200000, 1000)
+	local go = console(w)
+	go("load a") go("load a") T.eq(commands(w, "load a"), 0)
+	T.eq(S.said, w.G.ironman_expanded.text("ironman_expanded_refused"))
+	T.eq(w.news[#w.news].text, w.G.ironman_expanded.text("ironman_expanded_refuse_last"))
+	w.files["$game_saves$/b.scoc"] = nil                  -- deleted because it was broken
+	go("load a") T.eq(commands(w, "load a"), 1)
 end)
 
 T.test("a refused quick load does not leave the game paused", function()

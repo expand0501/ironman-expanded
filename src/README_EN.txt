@@ -1,4 +1,4 @@
-Ironman Expanded 1.0.0-test2 by Expand
+Ironman Expanded 1.0.0-test3 by Expand
 
 For runs started with the game's Ironman mode: lives, time to the next life, Invictus and fair reloads.
 
@@ -7,6 +7,7 @@ For runs started with the game's Ironman mode: lives, time to the next life, Inv
 - Loading an older save that throws away more than a minute of play, or any fight, costs a life. The menu warns you first.
   Free: map changes, loads after a death, crashes with an error, and a freeze while you were safe.
 - On your last life the next earned life is cancelled instead. A reload never ends a run.
+  If the run earns no lives, only its newest save can be loaded. Is that save broken? Delete it, and the one before it loads.
 - Quitting from the menu saves the game anywhere, unless you are in danger. Alt+F4 never saves.
 - The Invictus guard refuses difficulty changes and loads in debug mode while Invictus is still possible.
 - A run that lost its last life stays finished, copied saves included.

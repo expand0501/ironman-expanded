@@ -19,10 +19,12 @@ local function say(message, again)
 	if level.present() then
 		original("main_menu off")
 		device():pause(false)                                 -- the quick load key pauses the game before it loads
+		local line = again or message
 		if db.actor:alive() then
 			ironman_expanded.notify(message)                  -- the line in the middle can't wrap
+			line = again or ironman_expanded.text("ironman_expanded_refused")
 		end
-		actor_menu.set_msg(1, again or message, 8)
+		actor_menu.set_msg(1, line, 8)
 		get_hud():GetCustomStatic("gameplay_notification").m_endTime = -1   -- else the engine drops it after 3 s; set_msg ends it
 	elseif menu then
 		menu:SetMsg(again and message .. " " .. again or message, 8)
@@ -54,7 +56,8 @@ local function allow_load(name)
 end
 
 local function exit_name(rec)
-	return user_name() .. " - ironman exit " .. rec.uuid:match("%d%d?%d?%d?$")
+	-- the whole number: two runs with the same last digits would overwrite each other's save
+	return user_name() .. " - ironman exit " .. (rec.uuid:match("[^_]*$"):gsub("%D", ""))
 end
 
 local function allow_quit(rec)
