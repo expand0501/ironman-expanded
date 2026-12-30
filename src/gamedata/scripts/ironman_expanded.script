@@ -1,4 +1,4 @@
--- Ironman Expanded 1.0.0 by Expand
+-- Ironman Expanded 1.1.0-test1 by Expand
 -- Lives, time to the next life, reload rule and settings of an Ironman run. The game keeps its own lives (state "ironman");
 -- this script adds the record outside the saves (ironman_expanded_record) and keeps both together. Rules: docs\rules.md.
 -- Other parts: ironman_expanded_guard (menu, console, difficulty), ironman_expanded_ui (PDA page, counter, summary).
@@ -21,8 +21,9 @@ DEFAULTS = {
 	sleep = 0, travel = false, max_lives = 0, reload_cost = true, reload_invictus = true, pardon_days = 3, exit_save = true,
 	setup_hours = 6,
 	-- free to change
-	guard = true, key = DIK_keys.DIK_F10, messages = true,
-	hud = false, hud_lives = true, hud_next = true, hud_survived = false, hud_real = false, hud_x = 10, hud_y = 200, hud_color = "white",
+	guard = true, key = DIK_keys.DIK_INSERT, messages = true,
+	hud = false, hud_lives = true, hud_next = true, hud_survived = false, hud_real = false, hud_x = 10, hud_y = 20, hud_color = "white",
+	hud_patch = true, hud_patch_size = 42, hud_text_size = 2, hud_shadow = true,
 	debug = false,
 }
 

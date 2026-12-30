@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0-test1
+
+- On-screen counter: shows the patch of your faction, with its own switch and size slider.
+- On-screen counter: text size (5 steps) and a thin text shadow, on by default.
+- On-screen counter: new color, the pale yellow of the game's own messages.
+- Related stats share a row when they don't fit beside the patch.
+- The counter now starts in the top left corner. If you applied MCM settings before, your old position is kept: set "Counter: top to bottom" to 20 for the new place.
+- The key that shows your lives is now Insert: GAMMA uses F10 for reloading. If you applied MCM settings before, the old key is kept: choose a new one in MCM.
+
 ## 1.0.0
 
 First release, for runs started with the game's Ironman mode.

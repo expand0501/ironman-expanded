@@ -33,3 +33,10 @@ Time thrown away was simulated by raising `cur_lost` where noted (*).
 - Played through the live link (`Claude Test V2`, run set to 1 life without earned lives by script, 5 lost minutes added by script): refusal by command and in
   the load menu, both texts fit in English; after deleting the newest save the older one loads, no life taken, listed on the PDA page; `quit` wrote the exit
   save, its long name fits in the load list. Loading it was only judged free, not done. Not played: Russian on screen.
+
+## 1.1.0-test1 (2026-12-31)
+
+- Review (gamma-reviewer): no fault in the mod; one hole in the unit test (the fake HUD was hidden, nothing was drawn), closed.
+- Game run 20261231-042149 (profile `Claude Test`, save `claude_test`, live link, Quark, isolated saves): `counter` 9 checks passed. Looked at in screenshots: default,
+  text sizes 1, 3, 4, 5, patch 96 with four rows, no patch and no shadow, patch alone. Expand's build shows another typeface than Tactical Fonts.
+- Not played: the pale yellow color, the MCM page, a real Insert key press, other factions' patches, Russian on screen, base GAMMA, a screen other than 1920x1080.

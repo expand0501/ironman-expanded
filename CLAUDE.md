@@ -17,6 +17,9 @@ table: `docs/rules.md`; checked game code: `docs/game-facts.md`.
 - Rules lock after `setup_hours` (**MCM**, 1-24, 6), counted from when the mod joined; stricter at any time, easier in the next new run
   (= New Game with Ironman). Changes count only while the run is loaded.
 - Guard (**MCM**, on): refuses difficulty changes and debug loads while Invictus is possible. One free reload per run undoes an unsaved loss.
+- Counter (**MCM**, off): patch of the true faction (`ui_mm_faction_*` of the game, on, height 42), stats with words, text size 1-5 = five game fonts (the engine
+  can't scale text), 1 px shadow (on), top left. Stats that are higher than the patch share a row (**fixed**); without a patch from three stats on.
+- Default key Insert: GAMMA binds F10 to reload. Old saved keys and positions are not migrated (changelog says so).
 - An ended run stays ended. Summary on the last death, victory page on Invictus. Accepted hole: deleting the record.
 - Left out for later: history of past runs, turning Ironman on mid-run. Skipped: certificate, prestige, paid reloads, hidden backups, exit countdown.
 

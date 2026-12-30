@@ -1,9 +1,9 @@
-Ironman Expanded 1.0.0 by Expand
+Ironman Expanded 1.1.0-test1 by Expand
 
 For runs started with the game's Ironman mode: lives, time to the next life, Invictus and fair reloads.
 
 - PDA > Guide > Notes > Ironman State: lives, time to the next life, days survived, real time played, Invictus checklist,
-  the rules of your run and the reloads you paid for. A key (F10) shows the short version, an on-screen counter is optional.
+  the rules of your run and the reloads you paid for. A key (Insert) shows the short version, an on-screen counter is optional.
 - Loading an older save that throws away more than a minute of play, or any fight, costs a life. The menu warns you first.
   Free: map changes, loads after a death, crashes with an error, and a freeze while you were safe.
 - On your last life the next earned life is cancelled instead. A reload never ends a run.

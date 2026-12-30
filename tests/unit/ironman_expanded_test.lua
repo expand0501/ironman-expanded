@@ -198,8 +198,43 @@ T.test("the page, the key and the counter can be drawn", function()
 	local w = S.game{ mcm = { hud = true, hud_survived = true, hud_real = true } }
 	S.save(w, "a") w:advance(200000, 1000) w = S.load(w, "a") w:advance(3000)
 	T.ok(#w.G.ui_pda_encyclopedia_tab.UpdateDescr("encyclopedia__notes__ironman", "") > 200)
-	w:key(w.G.DIK_keys.DIK_F10)
-	w:set("ironman_expanded/hud", false)
+	local news = #w.news
+	w:key(w.G.DIK_keys.DIK_INSERT)
+	T.eq(#w.news, news + 1)
+	local drawn = S.drawn
+	w:set("ironman_expanded/hud", false) w:advance(3000)
+	T.eq(S.drawn, drawn - 1)
+	w:set("ironman_expanded/hud", true) w:advance(3000)
+	T.eq(S.drawn, drawn)
+	w.G.main_hud_shown, w.G.get_actor_true_community = function() return true end, function() return "stalker" end
+	local function texts()
+		local found = {}
+		for _, m in ipairs(w.made) do if (m.text or ""):find("_hud_lives", 1, true) then found[#found + 1] = m.text end end
+		return found
+	end
+	w:set("ironman_expanded/hud_shadow", true) w:advance(3000)
+	local both = texts()
+	T.eq(#both, 2)                                            -- the text and its shadow
+	T.eq(both[1], both[2])
+	T.ok(both[1]:find("_hud_next", 1, true) and both[1]:find("_hud_survived", 1, true) and both[1]:find("_hud_real", 1, true), both[1])
+	for size = 1, 5 do w:set("ironman_expanded/hud_text_size", size) w:advance(3000) end
+	for _, key in ipairs{ "hud_shadow", "hud_patch", "hud_lives", "hud_next", "hud_survived", "hud_real" } do w:set("ironman_expanded/" .. key, false) w:advance(3000) end
+	T.eq(S.drawn, drawn)
+end)
+
+T.test("stats share a row only when they are higher than the patch", function()
+	local w = S.game{}
+	local rows = w.G.ironman_expanded_ui.counter_rows
+	local function n(...) return table.concat(rows(...), "/") end
+	T.eq(n({ "L", "N" }, {}, 16.4, 42), "L/N")
+	T.eq(n({ "L", "N" }, { "S" }, 16.4, 42), "L  |  N/S")
+	T.eq(n({ "L", "N" }, { "S", "P" }, 16.4, 42), "L  |  N/S  |  P")
+	T.eq(n({ "L", "N" }, { "S", "P" }, 16.4, 96), "L/N/S/P")
+	T.eq(n({ "L", "N" }, {}, 30, 42), "L  |  N")
+	T.eq(n({ "N" }, { "P" }, 30, 24), "N/P")
+	T.eq(n({ "L", "N" }, {}, 30, nil), "L/N")
+	T.eq(n({ "L" }, { "S", "P" }, 16.4, nil), "L/S  |  P")
+	T.eq(#rows({}, {}, 16.4, 42), 0)
 end)
 
 local function commands(w, text)

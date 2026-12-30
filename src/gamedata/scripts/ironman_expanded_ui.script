@@ -3,11 +3,12 @@
 -- luacheck: globals ironman_expanded IronmanExpandedCounter IronmanExpandedSummary
 
 local COLORS = {
-	white = { 230, 230, 230 }, grey = { 150, 150, 150 }, green = { 120, 220, 120 }, amber = { 240, 180, 60 }, red = { 230, 80, 70 },
+	white = { 230, 230, 230 }, message = { 240, 217, 182 }, grey = { 150, 150, 150 }, green = { 120, 220, 120 }, amber = { 240, 180, 60 }, red = { 230, 80, 70 },
 }
 local STATE_COLOR = { met = "pda_green", risk = "pda_yellow", lost = "d_red", open = "ui_gray_1" }
 local NL = " \\n"
 local SUMMARY_DELAY = 2        -- s after the last death
+local PATCH_GAP = 5            -- between the faction patch and the text
 
 local counter, overlay, victory
 
@@ -36,61 +37,127 @@ end
 ------------------------------------------------------------------------------------------------------------------
 -- counter
 ------------------------------------------------------------------------------------------------------------------
+-- One row per stat while they fit beside the patch, else related stats share a row. Without a patch two rows are the limit.
+function counter_rows(lives, times, row_height, patch_height)
+	local all = {}
+	for _, group in ipairs({ lives, times }) do
+		for _, line in ipairs(group) do
+			all[#all + 1] = line
+		end
+	end
+	local fits = #all <= 2
+	if patch_height then
+		fits = #all * row_height <= patch_height + 0.5
+	end
+	if fits then
+		return all
+	end
+	local rows = {}
+	for _, group in ipairs({ lives, times }) do
+		if #group > 0 then
+			rows[#rows + 1] = table.concat(group, "  |  ")
+		end
+	end
+	return rows
+end
+
 class "IronmanExpandedCounter" (CUIScriptWnd)
 function IronmanExpandedCounter:__init() super()
 	self:SetWndRect(Frect():set(0, 0, 1024, 768))
+	local cfg = ironman_expanded.cfg
 	local xml = CScriptXmlInit()
 	xml:ParseFile("ui_ironman_expanded.xml")
-	self.line = xml:InitTextWnd("counter", self)
-	self.last = ""
+	local screen = device()
+	self.patch = xml:InitStatic("counter_patch", self)
+	-- the 1024x768 grid is stretched to the screen: a narrower window keeps the patch square
+	self.patch_width = cfg.hud_patch_size * (1024 / 768) * screen.height / screen.width
+	self.patch:SetWndSize(vector2():set(self.patch_width, cfg.hud_patch_size))
+	self.patch:Show(false)
+	local size = "counter_text_" .. cfg.hud_text_size
+	if cfg.hud_shadow then
+		self.shadow = xml:InitTextWnd(size, self)
+		self.shadow:SetTextColor(GetARGB(255, 0, 0, 0))
+		local pixels = math.max(1, math.floor(screen.height / 1080 + 0.5))
+		self.shadow_x, self.shadow_y = pixels * 1024 / screen.width, pixels * 768 / screen.height
+	end
+	self.line = xml:InitTextWnd(size, self)
+	local c = COLORS[cfg.hud_color] or COLORS.white
+	self.line:SetTextColor(GetARGB(255, c[1], c[2], c[3]))
+	self.line:SetText("0")
+	self.line:AdjustHeightToText()
+	self.row_height = self.line:GetHeight()
+	self.line:SetText("")
 end
 
+function IronmanExpandedCounter:draw(rows, faction)
+	local cfg = ironman_expanded.cfg
+	local patch_height = faction and cfg.hud_patch_size or 0
+	local text_height = #rows * self.row_height
+	local height = math.max(patch_height, text_height)
+	if faction then
+		self.patch:InitTexture("ui_mm_faction_" .. faction)
+		self.patch:SetWndPos(vector2():set(cfg.hud_x, cfg.hud_y + (height - patch_height) / 2))
+	end
+	self.patch:Show(faction ~= nil)
+	local x = cfg.hud_x + (faction and self.patch_width + PATCH_GAP or 0)
+	local y = cfg.hud_y + (height - text_height) / 2
+	local s = table.concat(rows, "\\n")
+	self.line:SetWndPos(vector2():set(x, y))
+	self.line:SetText(s)
+	if self.shadow then
+		self.shadow:SetWndPos(vector2():set(x + self.shadow_x, y + self.shadow_y))
+		self.shadow:SetText(s)
+	end
+end
+
+local function drop_counter()
+	if counter then
+		get_hud():RemoveDialogToRender(counter)
+		counter = nil
+	end
+end
+
+-- the next refresh builds the counter with the new settings
 function apply_settings()
+	drop_counter()
+end
+
+local function counter_stats(rec, im)
+	local cfg, lives, times = ironman_expanded.cfg, {}, {}
+	if cfg.hud_lives then
+		lives[1] = T("hud_lives", ironman_expanded.lives_left(im))
+	end
+	if cfg.hud_next then
+		lives[#lives + 1] = T("hud_next", next_text(im))
+	end
+	if cfg.hud_survived then
+		times[1] = T("hud_survived", days_hours(ironman_expanded.game_seconds()))
+	end
+	if cfg.hud_real then
+		times[#times + 1] = T("hud_real", hours_minutes(rec.played))
+	end
+	return lives, times
+end
+
+function refresh(rec, im)
 	local cfg = ironman_expanded.cfg
 	if not cfg.hud then
-		if counter then
-			get_hud():RemoveDialogToRender(counter)
-			counter = nil
-		end
 		return
 	end
 	if not counter then
 		counter = IronmanExpandedCounter()
 		get_hud():AddDialogToRender(counter)
 	end
-	local c = COLORS[cfg.hud_color] or COLORS.white
-	counter.line:SetTextColor(GetARGB(255, c[1], c[2], c[3]))
-	counter.line:SetWndPos(vector2():set(cfg.hud_x, cfg.hud_y))
-end
-
-local function counter_text(rec, im)
-	local cfg, lines = ironman_expanded.cfg, {}
-	if cfg.hud_lives then
-		lines[#lines + 1] = T("hud_lives", ironman_expanded.lives_left(im))
+	local rows, faction = {}, nil
+	if main_hud_shown() then
+		faction = cfg.hud_patch and get_actor_true_community() or nil
+		local lives, times = counter_stats(rec, im)
+		rows = counter_rows(lives, times, counter.row_height, faction and cfg.hud_patch_size)
 	end
-	if cfg.hud_next then
-		lines[#lines + 1] = T("hud_next", next_text(im))
-	end
-	if cfg.hud_survived then
-		lines[#lines + 1] = T("hud_survived", days_hours(ironman_expanded.game_seconds()))
-	end
-	if cfg.hud_real then
-		lines[#lines + 1] = T("hud_real", hours_minutes(rec.played))
-	end
-	return table.concat(lines, "\\n")
-end
-
-function refresh(rec, im)
-	if ironman_expanded.cfg.hud and not counter then
-		apply_settings()
-	end
-	if not counter then
-		return
-	end
-	local s = main_hud_shown() and counter_text(rec, im) or ""
-	if s ~= counter.last then
-		counter.last = s
-		counter.line:SetText(s)
+	local shown = table.concat(rows, "\n") .. (faction or "")
+	if shown ~= counter.shown then
+		counter.shown = shown
+		counter:draw(rows, faction)
 	end
 end
 
@@ -248,16 +315,13 @@ end
 
 function remove()
 	RemoveTimeEvent("ironman_expanded", "summary")
-	local hud = get_hud()
-	if counter then
-		hud:RemoveDialogToRender(counter)
-	end
+	drop_counter()
 	if overlay then
-		hud:RemoveDialogToRender(overlay)
+		get_hud():RemoveDialogToRender(overlay)
 	end
 	if victory then
 		victory:HideDialog()
 		Unregister_UI("IronmanExpandedSummary")
 	end
-	counter, overlay, victory = nil, nil, nil
+	overlay, victory = nil, nil
 end

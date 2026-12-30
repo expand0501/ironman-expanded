@@ -1,9 +1,25 @@
 <?xml version="1.0" encoding="windows-1251"?>
 <!-- Ironman Expanded by Expand: on-screen counter and run summary -->
 <w>
-	<counter x="10" y="200" width="300" height="80" complex_mode="1">
+	<counter_patch x="10" y="20" width="32" height="42" stretch="1">
+		<texture>ui_mm_faction_stalker</texture>
+	</counter_patch>
+	<!-- the game can not scale a font: every text size is a font of its own -->
+	<counter_text_1 x="10" y="20" width="1000" height="80" complex_mode="1">
+		<text font="arial_14" complex_mode="1" align="l" vert_align="t"/>
+	</counter_text_1>
+	<counter_text_2 x="10" y="20" width="1000" height="80" complex_mode="1">
 		<text font="letterica18" complex_mode="1" align="l" vert_align="t"/>
-	</counter>
+	</counter_text_2>
+	<counter_text_3 x="10" y="20" width="1000" height="80" complex_mode="1">
+		<text font="graffiti22" complex_mode="1" align="l" vert_align="t"/>
+	</counter_text_3>
+	<counter_text_4 x="10" y="20" width="1000" height="80" complex_mode="1">
+		<text font="letterica25" complex_mode="1" align="l" vert_align="t"/>
+	</counter_text_4>
+	<counter_text_5 x="10" y="20" width="1000" height="80" complex_mode="1">
+		<text font="graffiti32" complex_mode="1" align="l" vert_align="t"/>
+	</counter_text_5>
 	<summary x="292" y="150" width="440" height="245" stretch="1">
 		<texture a="230">ui_inGame2_picture_window</texture>
 	</summary>

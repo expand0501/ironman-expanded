@@ -362,7 +362,31 @@
 		<text>On-screen counter</text>
 	</string>
 	<string id="ui_mcm_ironman_expanded_hud_desc">
-		<text>A small text on the screen with the lines chosen below.</text>
+		<text>Your faction's patch and the stats chosen below, always on the screen.</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_hud_patch">
+		<text>Counter: faction patch</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_hud_patch_desc">
+		<text>Shows the patch of your real faction, also while you are disguised.</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_hud_patch_size">
+		<text>Counter: patch size</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_hud_patch_size_desc">
+		<text>Height of the patch. The whole screen is 768 high. Stats that don't fit beside the patch share a row.</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_hud_text_size">
+		<text>Counter: text size</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_hud_text_size_desc">
+		<text>1: smallest, 5: largest. Every size is a font of the game, so sizes 3 and 5 are bolder.</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_hud_shadow">
+		<text>Counter: text shadow</text>
+	</string>
+	<string id="ui_mcm_ironman_expanded_hud_shadow_desc">
+		<text>A thin dark shadow that keeps the text readable on bright ground.</text>
 	</string>
 	<string id="ui_mcm_ironman_expanded_hud_lives">
 		<text>Counter: lives</text>
@@ -408,6 +432,9 @@
 	</string>
 	<string id="ironman_expanded_hud_color_lst_white">
 		<text>White</text>
+	</string>
+	<string id="ironman_expanded_hud_color_lst_message">
+		<text>Pale yellow (game messages)</text>
 	</string>
 	<string id="ironman_expanded_hud_color_lst_grey">
 		<text>Grey</text>

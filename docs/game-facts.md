@@ -19,3 +19,6 @@
 - `UpdateDescr` of `ui_pda_encyclopedia_tab` is global in its module and draws "Ironman State" (V `:745, 878`).
 
 Seen in the game (run 20261230-135919): a console `save` is finished when the command returns; `lfs` and `marshal` work on the record.
+- Fonts: scripts can't change a font's height; `CGameFont` exports none (engine `ui_export_script.cpp:53`), so a text size is another font. Their real heights depend on the
+  installed font mod: measure with `AdjustHeightToText` + `GetHeight` (seen 2026-12-31: 21 px for `letterica18` in Expand's build, 23 px in Tactical Fonts).
+- GAMMA's default `user.ltx` binds `wpn_reload` to F10; Insert is bound by neither that file nor GAMMA's `axr_options.ltx`.
