@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.0-test1
+## 1.1.0
 
 - On-screen counter: shows the patch of your faction, with its own switch and size slider.
 - On-screen counter: text size (5 steps) and a thin text shadow, on by default.
