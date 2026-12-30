@@ -14,13 +14,18 @@ function console(command)
 	original(command)
 end
 
-local function say(message)
+-- again: what to do to go ahead anyway, nil for a refusal
+local function say(message, again)
 	if level.present() then
 		original("main_menu off")
 		device():pause(false)                                 -- the quick load key pauses the game before it loads
-		actor_menu.set_msg(1, message, 8)
+		if db.actor:alive() then
+			ironman_expanded.notify(message)                  -- the line in the middle can't wrap
+		end
+		actor_menu.set_msg(1, again or message, 8)
+		get_hud():GetCustomStatic("gameplay_notification").m_endTime = -1   -- else the engine drops it after 3 s; set_msg ends it
 	elseif menu then
-		menu:SetMsg(message, 8)
+		menu:SetMsg(again and message .. " " .. again or message, 8)
 	end
 end
 
@@ -31,7 +36,7 @@ local function confirmed(what, message)
 		return true
 	end
 	asked, asked_at = what, os.time()
-	say(message .. " " .. ironman_expanded.text("ironman_expanded_again"))
+	say(message, ironman_expanded.text("ironman_expanded_again"))
 	return false
 end
 
@@ -165,5 +170,5 @@ function install_in_menu()
 		return
 	end
 	install()
-	ironman_expanded_record.classify_all()
+	ironman_expanded_record.classify_last()
 end

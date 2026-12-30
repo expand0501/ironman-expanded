@@ -51,8 +51,33 @@ function write(rec)
 	f:close()
 end
 
-function session_mark(token)
+local function session_mark(token)
 	return "[Ironman Expanded] session " .. token
+end
+
+function open_session(rec)
+	rec.open, rec.token = true, os.time() .. "_" .. math.random(1000000)
+	printf("%s", session_mark(rec.token))
+	write(rec)
+	local f = io.open(folder() .. "last_run.txt", "wb")
+	if f then
+		f:write(rec.uuid)
+		f:close()
+	end
+end
+
+local function files(root, mask)
+	local list = getFS():file_list_open_ex(root, bit_or(FS.FS_ListFiles, FS.FS_RootOnly), mask)
+	list:Sort(FS.FS_sort_by_modif_down)
+	return list
+end
+
+-- The log of the session before this one. Found by date: its name holds the Windows user, but user_name() is the character's
+-- name in GAMMA (mod 174- Save Name Change) and an error before the player is there.
+-- Never lfs.dir: it cuts the 64-bit search handle to 32 bits, the game dies without a word (docs\game-facts.md).
+local function last_log()
+	local list = files("$logs$", "xray_*.bkp")
+	return list:Size() > 0 and read_file(getFS():update_path("$logs$", "") .. list:GetAt(0):NameFull())
 end
 
 -- The last session never closed its record: did its log end with a crash report?
@@ -60,7 +85,7 @@ function classify(rec)
 	if not rec.open then
 		return
 	end
-	local log = read_file(getFS():update_path("$logs$", "") .. "xray_" .. user_name() .. ".bkp")
+	local log = last_log()
 	rec.ending = "stopped"
 	if log and log:find(session_mark(rec.token), 1, true) then
 		local tail = log:sub(-LOG_TAIL)
@@ -76,18 +101,11 @@ function classify(rec)
 end
 
 -- Main menu, first start after a crash: later starts would have pushed the log with the crash report out.
-function classify_all()
-	if not lfs.attributes(folder(), "mode") then
-		return
-	end
-	for file in lfs.dir(folder()) do
-		if file:find("_a.dat", 1, true) or file:find("_b.dat", 1, true) then
-			local rec = decode(read_file(folder() .. file))
-			rec = rec and read(rec.uuid)
-			if rec then
-				classify(rec)
-			end
-		end
+function classify_last()
+	local uuid = read_file(folder() .. "last_run.txt")
+	local rec = uuid and read(uuid)
+	if rec then
+		classify(rec)
 	end
 end
 
@@ -98,8 +116,7 @@ end
 
 local function save_names()
 	local names = {}
-	local list = getFS():file_list_open_ex("$game_saves$", bit_or(FS.FS_ListFiles, FS.FS_RootOnly), "*.scop")
-	list:Sort(FS.FS_sort_by_modif_down)
+	local list = files("$game_saves$", "*.scop")
 	for i = 0, list:Size() - 1 do
 		names[#names + 1] = list:GetAt(i):NameFull():sub(1, -6)
 	end

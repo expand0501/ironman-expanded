@@ -1,6 +1,6 @@
 -- What the fake game doesn't have: marshal as text, lfs and the save folder list, all on w.files.
 local world = require("world")
-local S = {}
+local S = { drawn = 0, line = {} }   -- drawn: windows on the HUD, line: the message in the middle
 
 local function ser(v)
 	if type(v) == "table" then
@@ -20,16 +20,17 @@ local function make(o)
 	local g = {
 		marshal = { encode = ser, decode = S.decode },
 		lfs = {
-			mkdir = function() end, attributes = function() return "directory" end,
-			dir = function(d)
-				local names = {}
-				for path in pairs(files()) do if path:sub(1, #d) == d then names[#names + 1] = path:sub(#d + 1) end end
-				local i = 0
-				return function() i = i + 1 return names[i] end
-			end,
+			mkdir = function() end,                           -- no lfs.dir: it kills the 64-bit game (docs\game-facts.md)
 		},
-		user_name = function() return "tester" end,
+		-- GAMMA's "174- Save Name Change": the character's name, and an error while there is no player yet. The log keeps the Windows name.
+		user_name = function() return current.G.db.actor:character_name() end,
 		actor_menu = { set_msg = function(_, m) S.said = m end, is_hud_free = function() return true end },
+		get_hud = function()
+			return {
+				GetCustomStatic = function() return S.line end,
+				AddDialogToRender = function() S.drawn = S.drawn + 1 end, RemoveDialogToRender = function() S.drawn = S.drawn - 1 end,
+			}
+		end,
 		FS = { FS_ListFiles = 1, FS_RootOnly = 2, FS_sort_by_modif_down = 3 },
 		bit_or = function(a, b) return a + b end,
 		getFS = function()
@@ -37,8 +38,13 @@ local function make(o)
 				file_delete = function(_, _, file) files()["$game_saves$/" .. file] = nil end,
 				update_path = function(_, root, file) return root .. "/" .. file end,
 				exist = function(_, _, file) return files()["$game_saves$/" .. file] and 1 end,
-				file_list_open_ex = function()
+				file_list_open_ex = function(_, root)
 					local names = {}
+					if root == "$logs$" then
+						for path in pairs(files()) do names[#names + 1] = path:match("^%$logs%$/(xray_.*%.bkp)$") end
+						table.sort(names)                                 -- xray_old first; only sorting by date puts xray_tester first
+						return { Sort = function(_, how) if how == 3 then table.sort(names, function(a, b) return a > b end) end end, Size = function() return #names end, GetAt = function(_, i) return { NameFull = function() return names[i + 1] end } end }
+					end
 					for path in pairs(files()) do local n = path:match("^%$game_saves%$/(.*)%.scoc$") if n then names[#names + 1] = n .. ".scop" end end
 					table.sort(names, function(a, b) return a > b end)
 					return { Sort = function() end, Size = function() return #names end, GetAt = function(_, i) return { NameFull = function() return names[i + 1] end } end }
@@ -90,6 +96,7 @@ end
 function S.load(w, name, ending)
 	current = w
 	if ending then
+		w.files["$logs$/xray_old.bkp"] = "another user's log"
 		w.files["$logs$/xray_tester.bkp"] = (w:saw("[Ironman Expanded] session") or "") .. "\nbla\n" .. (ending == "crash" and "xrDebugNew.cpp (787): UnhandledFilter\n" or "")
 	else
 		w.G.SendScriptCallback("actor_on_net_destroy", w.binder)

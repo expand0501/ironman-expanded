@@ -1,4 +1,4 @@
--- Ironman Expanded 1.0.0-test1 by Expand
+-- Ironman Expanded 1.0.0-test2 by Expand
 -- Lives, time to the next life, reload rule and settings of an Ironman run. The game keeps its own lives (state "ironman");
 -- this script adds the record outside the saves (ironman_expanded_record) and keeps both together. Rules: docs\rules.md.
 -- Other parts: ironman_expanded_guard (menu, console, difficulty), ironman_expanded_ui (PDA page, counter, summary).
@@ -437,7 +437,7 @@ end
 local function first_update()
 	local im = state()
 	if refused then
-		actor_menu.set_msg(1, text("ironman_expanded_refuse_" .. refused.refuse), 10)
+		notify(text("ironman_expanded_refuse_" .. refused.refuse))
 		CreateTimeEvent("ironman_expanded", "leave", 5, function()
 			ironman_expanded_guard.console("disconnect")
 			return true
@@ -457,9 +457,8 @@ local function first_update()
 		join(im)
 		last_game = rec.joined
 	end
-	rec.open, rec.token = true, os.time() .. "_" .. math.random(1000000)
 	rec.debug = rec.debug or DEV_DEBUG or nil
-	printf("%s", ironman_expanded_record.session_mark(rec.token))
+	ironman_expanded_record.open_session(rec)
 	last_time, last_write, last_count, sleep_base = time_global(), 0, im.death_count, im.sleep_hrs
 	invictus_open = im.ie and im.ie.invictus
 	if loaded and cfg.messages then
@@ -469,7 +468,6 @@ local function first_update()
 	if sleeping_ironman_mcm then
 		notify(text("ironman_expanded_sleeping_ironman"))
 	end
-	ironman_expanded_record.write(rec)
 	ironman_expanded_ui.refresh(rec, im)
 end
 

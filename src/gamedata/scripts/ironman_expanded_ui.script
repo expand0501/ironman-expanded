@@ -7,6 +7,7 @@ local COLORS = {
 }
 local STATE_COLOR = { met = "pda_green", risk = "pda_yellow", lost = "d_red", open = "ui_gray_1" }
 local NL = " \\n"
+local SUMMARY_DELAY = 2        -- s after the last death
 
 local counter, overlay, victory
 
@@ -220,8 +221,14 @@ function IronmanExpandedSummary:OnKeyboard(dik, action)
 end
 
 function show_death(rec, im, cause)
-	overlay = IronmanExpandedSummary(T("sum_ended"), summary_text(rec, im, cause))
-	get_hud():AddDialogToRender(overlay)
+	local body = summary_text(rec, im, cause)
+	-- what is added last is drawn on top: Revival System puts its black death screen up within the first second
+	CreateTimeEvent("ironman_expanded", "summary", SUMMARY_DELAY, function()
+		overlay = IronmanExpandedSummary(T("sum_ended"), body)
+		overlay:SetWndPos(vector2():set(0, -110))             -- above "Game over" and Revival System's reason
+		get_hud():AddDialogToRender(overlay)
+		return true
+	end)
 end
 
 function show_victory(rec, im)
@@ -240,6 +247,7 @@ function show_victory(rec, im)
 end
 
 function remove()
+	RemoveTimeEvent("ironman_expanded", "summary")
 	local hud = get_hud()
 	if counter then
 		hud:RemoveDialogToRender(counter)

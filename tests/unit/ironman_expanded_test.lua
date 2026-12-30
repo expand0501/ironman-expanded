@@ -52,7 +52,12 @@ T.test("the last death ends the run, a copy is refused", function()
 	local w = S.game{ ironman = { death_limit = 1 } }
 	S.save(w, "a")
 	local copy = w.files["$game_saves$/a.scoc"]
-	w:advance(100000, 1000) S.die(w)
+	w:advance(100000, 1000)
+	S.drawn = 0
+	S.die(w)
+	T.eq(S.drawn, 0)                                      -- Revival System's black screen would cover it
+	w:advance(3000)
+	T.eq(S.drawn, 1)
 	w.files["$game_saves$/a.scoc"] = copy
 	T.eq(S.preview(w, "a").refuse, "ended")
 	w = S.load(w, "a")
@@ -91,8 +96,19 @@ T.test("crash with an error is free, also in danger; an older save is not", func
 		w.G.ironman_expanded.in_danger = function() return true end
 		w:advance(200000, 1000)
 		w = S.load(w, name, "crash")
-		T.eq(S.lives(w), name == "b" and 3 or 2)
+		T.eq(S.lives(w), name == "b" and 3 or 2) T.eq(S.rec(w).pardon_at, nil)
 	end
+end)
+
+T.test("a crash seen by the main menu stays a crash when later starts push its log out", function()
+	local w = S.game()
+	S.save(w, "a") w:advance(200000, 1000)
+	w.G.ironman_expanded.in_danger = function() return true end
+	w:advance(200000, 1000)
+	w.files["$logs$/xray_tester.bkp"] = w:saw("[Ironman Expanded] session") .. "\nxrDebugNew.cpp (787): UnhandledFilter\n"
+	w.G.ironman_expanded_record.classify_last()
+	w = S.load(w, "a", "kill")
+	T.eq(S.lives(w), 3) T.eq(S.rec(w).pardon_at, nil)
 end)
 
 T.test("a kill in danger: pardoned once, then a life; safe: free", function()
@@ -199,7 +215,10 @@ T.test("a costly load by key or console asks once, then goes", function()
 	local w = S.game()
 	S.save(w, "a") w:advance(200000, 1000)
 	local go = console(w)
-	go("load a") T.eq(commands(w, "load a"), 0) T.ok(S.said)
+	S.said = nil
+	go("load a") T.eq(commands(w, "load a"), 0)
+	T.eq(S.said, w.G.ironman_expanded.text("ironman_expanded_again"))
+	T.ok(w.news[#w.news].text:find("warn_life", 1, true) or w.news[#w.news].text:find("costs 1 life", 1, true), w.news[#w.news].text)
 	go("load a") T.eq(commands(w, "load a"), 1)
 	go("start server(a/single/alife/load) client(localhost)") T.eq(commands(w, "start"), 0)
 	go("load_last_save") T.eq(commands(w, "load_last_save"), 1)
@@ -212,7 +231,7 @@ T.test("quit: exit save, danger asks, nothing to lose goes", function()
 	local go = console(w)
 	S.save(w, "a") go("quit") T.eq(commands(w, "quit"), 1)
 	w:advance(200000, 1000)
-	go("quit") T.eq(commands(w, "save tester - ironman exit 2345"), 1)
+	go("quit") T.eq(commands(w, "save " .. w.G.user_name() .. " - ironman exit 2345"), 1)
 	T.eq(commands(w, "quit"), 1)                          -- the fake console saved nothing: warned instead
 	go("quit") T.eq(commands(w, "quit"), 2)
 	w.G.ironman_expanded.in_danger = function() return true end

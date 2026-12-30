@@ -7,3 +7,20 @@
   passed. A console save is finished when the command returns; record and stamp read back; ten lost minutes cost one life after a real load;
   the runner's `quit` made the exit save (game log). Counter, victory page and death summary looked at in screenshots.
 - Not played: load menu question, quickload warning, PDA page on screen, Alt+F4, crash or kill, real last death, travel, Revival System rescue.
+
+## 2026-12-30: played by hand through the live link (`zonelink`, profile `Claude Test`, isolated saves, Quark)
+
+Time thrown away was simulated by raising `cur_lost` where noted (*).
+- Load menu: free under a minute, "costs 1 life (5 -> 4)" after 83 s, life taken after Yes. Load command: first press asks, second loads (4 -> 3).
+- Close message like Alt+F4*: no exit save, next start costs a life (3 -> 2). Forced kill while safe*: free. In danger*: pardoned, once.
+- Quit in danger*: asks. Quit while safe: exit save, loading it is free. PDA page and MCM page look right in English.
+- **Found and fixed:** the load after a kill or crash crashed the game (`user_name()` of 174- Save Name Change), then ended it silently
+  (`lfs.dir`); warnings vanished after 3 s.
+- Revival System rescue at 2 lives: the record counted one life taken; the next load on the last life was charged as a debt (read from the record file).
+- `Claude Test V2`: saves of `Claude Test` don't load there (engine: "Saved game doesn't correspond to the spawn"; with
+  `-ignore_save_incompatibility` the game ended without an error; a V2 save loads, so the mismatch is the likely cause). `live.ps1 -NewGame` makes one.
+- `Claude Test V2`, new game: a real death at 2 lives costs one, the load after it is free. Real last death: run ended, summary seen above Revival
+  System's reason. Load of a finished run: refused with a message; forced past the check, the game goes back to the main menu.
+- **Found and fixed:** Revival System's black death screen covered the summary: it is now drawn 2 s later and higher.
+- After both real deaths the save files made in that same game session kept their old death count (seen twice, cause not looked for); our record counted right.
+- Not played: a real crash with an error, travel, Hardcore Saves' own quickload, New Game with Ironman ticked, Invictus without debug mode, Russian on screen.
