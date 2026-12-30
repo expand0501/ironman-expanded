@@ -9,6 +9,7 @@ table: `docs/rules.md`; checked game code: `docs/game-facts.md`.
   error in the log (also in danger, no pardon used), stop without an error while safe; in danger one pardon per `pardon_days` (**MCM**, 3).
   Alt+F4 = quitting without saving.
 - Last life: the next earned life is cancelled; a run without earned lives loads only its newest save. A reload never ends a run.
+  A broken newest save: the refusal says to delete it, then the one before loads (no timer, counter or failed-load detection).
 - `reload_invictus` (**MCM**, on): a life paid for a reload counts for Invictus like a death.
 - Danger (**fixed**): NPCs fighting the player, health < 30 %, bleeding.
 - Exit save anywhere (**MCM** `exit_save`, on), not in danger.
@@ -34,5 +35,5 @@ table: `docs/rules.md`; checked game code: `docs/game-facts.md`.
 
 ## Open items
 
-- Played: suite `iex`, run 20261230-135919 (`docs/history.md`).
-- By hand: load menu question, quickload warning, look of the PDA page, Alt+F4, freeze / Task Manager, real last death.
+- What was played: `docs/history.md`. Not yet: New Game with Ironman ticked, Hardcore Saves' own quickload, travel, Invictus without
+  debug mode, a real crash with an error, Russian on screen.

@@ -1,4 +1,4 @@
-Ironman Expanded 1.0.0-test3 by Expand
+Ironman Expanded 1.0.0 by Expand
 
 For runs started with the game's Ironman mode: lives, time to the next life, Invictus and fair reloads.
 
