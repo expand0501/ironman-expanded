@@ -40,3 +40,13 @@ Time thrown away was simulated by raising `cur_lost` where noted (*).
 - Game run 20261231-042149 (profile `Claude Test`, save `claude_test`, live link, Quark, isolated saves): `counter` 9 checks passed. Looked at in screenshots: default,
   text sizes 1, 3, 4, 5, patch 96 with four rows, no patch and no shadow, patch alone. Expand's build shows another typeface than Tactical Fonts.
 - Not played: the pale yellow color, the MCM page, a real Insert key press, other factions' patches, Russian on screen, base GAMMA, a screen other than 1920x1080.
+
+## 1.1.1 (2027-01-01)
+
+- Report (Qwokka): "Quit game" to the main menu leaves the menu and the console, without mouse. Cause: `save` and `disconnect` in one frame (`docs/game-facts.md`).
+- Review (gamma-reviewer): no findings. 31 offline tests passed; the new one fails without the fix.
+- Played through the live link (`Claude Test`, save `claude_test`, Quark, isolated saves, Hardcore Saves on, real mouse and keys): Quit game > Yes wrote the exit
+  save with its picture, the main menu reacted to mouse and keys, the exit save loaded from the load menu without costing a life.
+- Same launch with the old order of commands: the bug appeared (old pause menu, console open, no cursor, arrows still moved the selection). Enter on Save Game
+  there crashed in UI Patches (`uip_save_name.script:27`, no actor): only reachable in that stuck menu.
+- Not played: base GAMMA, the plain modded exes, quitting by command with the menu closed.

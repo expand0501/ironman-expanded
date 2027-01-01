@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+
+- Fixed: after "Quit game" to the main menu with an exit save, the menu could open without mouse and keys.
+
 ## 1.1.0
 
 - On-screen counter: shows the patch of your faction, with its own switch and size slider.

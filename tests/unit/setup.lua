@@ -70,7 +70,7 @@ local function begin(opts, state, how)
 	local w = how(opts)
 	current = w
 	local device = w.G.device
-	w.G.device = function() local d = device() d.pause = function() end return d end
+	w.G.device = function() local d = device() d.pause = function() end d.frame = math.floor(w.now / 10) return d end
 	return w
 end
 

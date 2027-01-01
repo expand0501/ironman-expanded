@@ -274,6 +274,35 @@ T.test("quit: exit save, danger asks, nothing to lose goes", function()
 	go("disconnect") T.eq(commands(w, "disconnect"), 1)
 end)
 
+-- The engine ignores "main_menu off" and "on" until two frames after a save (its screenshot): a disconnect in that time leaves a dead menu.
+T.test("to the main menu: exit save, then one disconnect after the save's screenshot", function()
+	for _, in_menu in ipairs({ true, false }) do
+		local w, sent
+		w = S.game{ globals = { exec_console_cmd = function(c)
+			sent[#sent + 1] = { command = c, frame = w.G.device().frame }
+			if c:find("^save ") then S.save(w, "exit") end
+		end } }
+		sent = {}
+		w:advance(200000, 1000)
+		w.G.CUIScriptWnd.Update = function() end
+		w.G.exec_console_cmd("disconnect")
+		T.eq(#sent, 1) T.ok(sent[1].command:find("^save "))
+		for _ = 1, 10 do
+			if in_menu then                                   -- paused: only the menu is updated
+				w.now = w.now + 10
+				w.G.ui_main_menu.main_menu.Update({})
+			else
+				w:frame(10)
+			end
+		end
+		T.eq(#sent, 2) T.eq(sent[2].command, "disconnect")
+		T.ok(sent[2].frame - sent[1].frame >= 3, "frames " .. sent[2].frame - sent[1].frame)
+	end
+	local w = S.game()                                        -- nothing to save: at once
+	S.save(w, "a")
+	w.G.exec_console_cmd("disconnect") T.eq(commands(w, "disconnect"), 1)
+end)
+
 T.test("the guard refuses difficulty changes only while Invictus is possible", function()
 	local w = S.game()
 	w.G.ironman_expanded.invictus = function() return {}, true end

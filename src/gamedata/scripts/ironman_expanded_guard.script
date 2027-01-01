@@ -4,11 +4,13 @@
 -- luacheck: globals ironman_expanded ironman_expanded_record
 
 local ASK_TIME = 20            -- s in which the same key or button again means yes
+local SHOT_FRAMES = 4          -- frames until the screenshot of a save is done (the engine needs 3)
 
 local original                 -- exec_console_cmd before us
 local approved                 -- a save the player confirmed in the load menu
 local asked, asked_at          -- what the last warning was about
 local menu                     -- the main menu window
+local leave_at                 -- frame in which the disconnect after an exit save is due
 
 function console(command)
 	original(command)
@@ -60,7 +62,23 @@ local function exit_name(rec)
 	return user_name() .. " - ironman exit " .. (rec.uuid:match("[^_]*$"):gsub("%D", ""))
 end
 
-local function allow_quit(rec)
+-- true when nothing is left to do
+local function leave()
+	if leave_at and device().frame >= leave_at then
+		leave_at = nil
+		original("disconnect")
+	end
+	return not leave_at
+end
+
+-- Until the screenshot of a save is done the engine ignores "main_menu off" and "on" (MainMenu.cpp, Activate): a disconnect in
+-- that time leaves a menu without mouse and keys.
+local function leave_after_screenshot()
+	leave_at = device().frame + SHOT_FRAMES
+	AddUniqueCall(leave)                                      -- runs in the game, the menu's update while it is open
+end
+
+local function allow_quit(rec, command)
 	-- a broken Invictus can be saved by going back to the last save: no exit save over it
 	if not db.actor:alive() or rec.cur_lost <= 2 or rec.broken and not rec.rescued then
 		return true
@@ -70,6 +88,10 @@ local function allow_quit(rec)
 		local before = rec.n
 		original("save " .. exit_name(rec))
 		if rec.n > before then
+			if command == "disconnect" then
+				leave_after_screenshot()
+				return false
+			end
 			return true
 		end
 		printf("! [Ironman Expanded] the exit save was not written")
@@ -101,7 +123,7 @@ local function patch_console()
 				end
 			elseif command == "quit" or command == "disconnect" then
 				local rec = ironman_expanded.live()
-				if rec and rec.open and level.present() and not allow_quit(rec) then
+				if rec and rec.open and level.present() and not allow_quit(rec, command) then
 					return
 				end
 			end
@@ -135,6 +157,15 @@ local function patch_load_menu()
 	end
 end
 
+local function patch_menu_update()
+	-- the game stands still behind the menu, so none of its callbacks and timers run there
+	local update = ui_main_menu.main_menu.Update
+	ui_main_menu.main_menu.Update = function(self)
+		update(self)
+		leave()
+	end
+end
+
 local function patch_difficulty()
 	-- the options call these two functions directly; one change loses Invictus
 	for _, name in ipairs({ "set_game_factor", "set_eco_factor" }) do
@@ -164,6 +195,7 @@ function install()
 	end
 	patch_console()
 	patch_load_menu()
+	patch_menu_update()
 	patch_difficulty()
 	RegisterScriptCallback("main_menu_on_init", on_menu)
 end

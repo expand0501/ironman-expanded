@@ -18,6 +18,10 @@
 - `main_menu:__init` runs `ui_mcm.init_opt_base()` before anything else (MCM `ui_main_menu.script`): `on_mcm_load` is the first code of ours in the main menu.
 - `UpdateDescr` of `ui_pda_encyclopedia_tab` is global in its module and draws "Ironman State" (V `:745, 878`).
 
+- After a console `save` the engine ignores `main_menu off` and `on` until the save's screenshot is done, 2 frames later (B `xrGame/MainMenu.cpp:180, 568`).
+  `disconnect` reopens the menu with exactly these two (B `xrEngine/x_ray.cpp:1450`): in that time it leaves the console and a menu without mouse and keys.
+  `quit` is not affected. Found in the source after a player's report (2027-01-01).
+
 Seen in the game (run 20261230-135919): a console `save` is finished when the command returns; `lfs` and `marshal` work on the record.
 - Fonts: scripts can't change a font's height; `CGameFont` exports none (engine `ui_export_script.cpp:53`), so a text size is another font. Their real heights depend on the
   installed font mod: measure with `AdjustHeightToText` + `GetHeight` (seen 2026-12-31: 21 px for `letterica18` in Expand's build, 23 px in Tactical Fonts).
